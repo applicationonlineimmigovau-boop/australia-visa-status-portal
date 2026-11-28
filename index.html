@@ -390,31 +390,64 @@ document.getElementById("applicantForm").addEventListener("submit", async functi
   const msg = document.getElementById("applicantMessage");
   const button = this.querySelector('button[type="submit"]');
 
-  msg.textContent = "তথ্য সংরক্ষণ হচ্ছে...";
+  const applicationId = document.getElementById("applicationNumber").value.trim();
+  const files = document.getElementById("applicantFiles").files;
+
+  msg.textContent = "তথ্য ও ফাইল সংরক্ষণ হচ্ছে...";
   button.disabled = true;
 
+  const uploadedPaths = [];
+
   try {
+    // প্রতিটি ফাইল যাচাই ও আপলোড
+    for (const file of files) {
+
+      if (file.size > 10 * 1024 * 1024) {
+        throw new Error("প্রতিটি ফাইল 10 MB-এর মধ্যে হতে হবে।");
+      }
+
+      if (!["application/pdf", "image/jpeg", "image/png"].includes(file.type)) {
+        throw new Error("শুধু PDF, JPG ও PNG ফাইল আপলোড করা যাবে।");
+      }
+
+      const safeId = applicationId.replace(/[^a-zA-Z0-9_-]/g, "_");
+      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+      const filePath = safeId + "/" + Date.now() + "_" +
+        Math.random().toString(36).slice(2) + "_" + safeName;
+
+      const { error: uploadError } = await db.storage
+        .from("applicant-documents")
+        .upload(filePath, file);
+
+      if (uploadError) throw uploadError;
+
+      uploadedPaths.push(filePath);
+    }
+
+    // আবেদনকারীর তথ্য ও ফাইলের পথ সংরক্ষণ
     const { error } = await db.from("applicants").insert({
       full_name: document.getElementById("applicantName").value.trim(),
       email: document.getElementById("applicantEmail").value.trim(),
       passport_number: document.getElementById("passportNumber").value.trim(),
-      application_id: document.getElementById("applicationNumber").value.trim(),
+      application_id: applicationId,
       visa_type: document.getElementById("visaType").value.trim(),
-      status: document.getElementById("visaStatus").value
+      status: document.getElementById("visaStatus").value,
+      document_paths: uploadedPaths
     });
 
     if (error) throw error;
 
-    msg.textContent = "আবেদনকারীর তথ্য সংরক্ষণ হয়েছে।";
+    msg.textContent = "আবেদনকারীর তথ্য ও ফাইল সংরক্ষণ হয়েছে।";
     this.reset();
 
   } catch (err) {
     console.error(err);
-    msg.textContent = "তথ্য সংরক্ষণ হয়নি। Application ID আগে থেকেই আছে কি না এবং অ্যাডমিন অনুমতি ঠিক আছে কি না দেখুন।";
+    msg.textContent = "সংরক্ষণ ব্যর্থ হয়েছে: " + err.message;
   } finally {
     button.disabled = false;
   }
 });
+ 
 async function saveNewPassword(){
  const password=document.getElementById("newPassword").value;
  const msg=document.getElementById("resetMessage");
