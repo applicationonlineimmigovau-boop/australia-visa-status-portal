@@ -411,7 +411,108 @@ if (docData.documents && docData.documents.length > 0) {
   button.disabled=false;
  }
 });
+async function loadApplicantDocuments(){
+  const id = document.getElementById("manageApplicationId").value.trim();
+  const msg = document.getElementById("manageDocumentMessage");
+  const list = document.getElementById("currentApplicantDocuments");
 
+  if(!id){
+    msg.textContent = "Application ID লিখুন।";
+    return;
+  }
+
+  msg.textContent = "খোঁজা হচ্ছে...";
+  list.innerHTML = "";
+
+  try{
+    const {data,error} = await db
+      .from("applicants")
+      .select("application_id, document_paths")
+      .eq("application_id",id)
+      .maybeSingle();
+
+    if(error) throw error;
+
+    if(!data){
+      msg.textContent = "আবেদনকারী পাওয়া যায়নি।";
+      return;
+    }
+
+    window.currentDocumentApplicant = data;
+    msg.textContent = "আবেদনকারী পাওয়া গেছে।";
+
+    (data.document_paths || []).forEach(path=>{
+      const p = document.createElement("p");
+      p.textContent = path.split("/").pop();
+      list.appendChild(p);
+    });
+
+  }catch(err){
+    console.error(err);
+    msg.textContent = "তথ্য লোড হয়নি: " + err.message;
+  }
+}
+
+async function addApplicantDocuments(){
+  const applicant = window.currentDocumentApplicant;
+  const msg = document.getElementById("manageDocumentMessage");
+  const files = document.getElementById("manageApplicantFiles").files;
+
+  if(!applicant){
+    msg.textContent = "আগে Find Applicant চাপুন।";
+    return;
+  }
+
+  if(!files.length){
+    msg.textContent = "আগে ফাইল নির্বাচন করুন।";
+    return;
+  }
+
+  msg.textContent = "নতুন ফাইল আপলোড হচ্ছে...";
+
+  try{
+    const paths = [...(applicant.document_paths || [])];
+
+    for(const file of files){
+      if(file.size > 10 * 1024 * 1024){
+        throw new Error("প্রতিটি ফাইল 10 MB-এর মধ্যে হতে হবে।");
+      }
+
+      if(!["application/pdf","image/jpeg","image/png"].includes(file.type)){
+        throw new Error("শুধু PDF, JPG ও PNG ফাইল দিন।");
+      }
+
+      const safeId = applicant.application_id.replace(/[^a-zA-Z0-9_-]/g,"_");
+      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+      const path = safeId + "/" + Date.now() + "_" +
+        Math.random().toString(36).slice(2) + "_" + safeName;
+
+      const {error:uploadError} = await db.storage
+        .from("applicant-documents")
+        .upload(path,file);
+
+      if(uploadError) throw uploadError;
+
+      paths.push(path);
+    }
+
+    const {error:updateError} = await db
+      .from("applicants")
+      .update({document_paths:paths})
+      .eq("application_id",applicant.application_id);
+
+    if(updateError) throw updateError;
+
+    applicant.document_paths = paths;
+    document.getElementById("manageApplicantFiles").value = "";
+    msg.textContent = "নতুন ডকুমেন্ট সফলভাবে যোগ হয়েছে।";
+    loadApplicantDocuments();
+
+  }catch(err){
+    console.error(err);
+    msg.textContent = "আপলোড ব্যর্থ হয়েছে: " + err.message;
+  }
+              }
 async function adminLoginNow(){
  const msg=document.getElementById("adminMessage");
  msg.textContent="Checking...";
