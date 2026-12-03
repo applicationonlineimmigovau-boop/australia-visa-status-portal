@@ -393,15 +393,57 @@ if (docData.documents && docData.documents.length > 0) {
   result.appendChild(heading);
 
   docData.documents.forEach(doc => {
-    const link = document.createElement("a");
-    link.href = doc.url;
-    link.target = "_blank";
-    link.rel = "noopener";
-    link.textContent = "View " + doc.name;
-    link.style.display = "block";
-    link.style.margin = "12px 0";
-    result.appendChild(link);
-  });
+  const name = doc.name || "Document";
+  const ext = name.split(".").pop().toLowerCase();
+
+  const link = document.createElement("a");
+  link.href = doc.url;
+  link.target = "_blank";
+  link.rel = "noopener";
+  link.style.display = "block";
+  link.style.margin = "20px 0";
+  link.style.textDecoration = "none";
+  link.style.color = "#17243b";
+
+  if (["jpg", "jpeg", "png"].includes(ext)) {
+    const img = document.createElement("img");
+    img.src = doc.url;
+    img.alt = name;
+    img.style.width = "100%";
+    img.style.maxHeight = "350px";
+    img.style.objectFit = "contain";
+    img.style.borderRadius = "10px";
+    img.style.background = "#fff";
+
+    link.appendChild(img);
+
+  } else if (ext === "pdf") {
+    const preview = document.createElement("div");
+    preview.style.width = "100%";
+    preview.style.height = "300px";
+    preview.style.overflow = "hidden";
+    preview.style.border = "1px solid #ddd";
+    preview.style.borderRadius = "10px";
+    preview.style.background = "#fff";
+
+    const iframe = document.createElement("iframe");
+    iframe.src = doc.url + "#page=1&toolbar=0";
+    iframe.style.width = "100%";
+    iframe.style.height = "300px";
+    iframe.style.border = "0";
+    iframe.style.pointerEvents = "none";
+
+    preview.appendChild(iframe);
+    link.appendChild(preview);
+  }
+
+  const title = document.createElement("p");
+  title.textContent = "দেখুন: " + name;
+  title.style.fontWeight = "bold";
+  link.appendChild(title);
+
+  result.appendChild(link);
+});
      }
   }
  }catch(err){
