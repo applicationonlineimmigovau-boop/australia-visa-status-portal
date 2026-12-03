@@ -364,7 +364,19 @@ document.getElementById("checkForm").addEventListener("submit",async function(e)
   });
 
   if(error) throw error;
+const letterBox = document.createElement("div");
+letterBox.style.cssText = "background:#f1f6ff;padding:15px;margin-top:15px;border-radius:10px;";
 
+const letterTitle = document.createElement("h3");
+letterTitle.textContent = "Letter from Admin";
+letterBox.appendChild(letterTitle);
+
+const letterText = document.createElement("p");
+letterText.style.whiteSpace = "pre-wrap";
+letterText.textContent = data?.[0]?.applicant_letter || "No letter available.";
+letterBox.appendChild(letterText);
+
+result.appendChild(letterBox);
   if(!data || data.length===0){
    result.textContent="No matching application found. Please check your details.";
   }else{
