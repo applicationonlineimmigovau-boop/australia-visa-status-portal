@@ -212,6 +212,21 @@ footer{
 <button class="action" onclick="showDocumentManager()">
   Manage Applicant Documents
 </button>
+ <div id="letterFormBox" style="display:none; margin-top:20px;">
+  <h3>Write Applicant Letter</h3>
+
+  <label>Application ID</label>
+  <input type="text" id="letterApplicationId" placeholder="Enter Application ID">
+
+  <label>Write Letter</label>
+  <textarea id="applicantLetterText" rows="8" placeholder="Write your letter here..." style="width:100%;"></textarea>
+
+  <button class="action" type="button" onclick="saveApplicantLetter()">
+    Save Letter
+  </button>
+
+  <p id="letterMessage"></p>
+ </div>
 <div id="documentManager" style="display:none; margin-top:20px;">
 
   <h3>Manage Applicant Documents</h3>
