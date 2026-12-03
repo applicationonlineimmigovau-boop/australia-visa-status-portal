@@ -209,6 +209,33 @@ footer{
 <button class="action" onclick="showDocumentManager()">
   Manage Applicant Documents
 </button>
+<div id="documentManager" style="display:none; margin-top:20px;">
+
+  <h3>Manage Applicant Documents</h3>
+
+  <label>Application ID</label>
+  <input type="text" id="manageApplicationId"
+         placeholder="Enter Application ID">
+
+  <button class="action" type="button"
+          onclick="loadApplicantDocuments()">
+    Find Applicant
+  </button>
+
+  <p id="manageDocumentMessage"></p>
+
+  <div id="currentApplicantDocuments"></div>
+
+  <label>নতুন ছবি বা PDF যোগ করুন</label>
+  <input type="file" id="manageApplicantFiles"
+         accept=".pdf,.jpg,.jpeg,.png" multiple>
+
+  <button class="action" type="button"
+          onclick="addApplicantDocuments()">
+    Upload New Documents
+  </button>
+
+</div>
  
 <div id="applicantFormBox" style="display:none;">
   <h3>আবেদনকারীর তথ্য যোগ করুন</h3>
