@@ -474,6 +474,29 @@ if (docData.documents && docData.documents.length > 0) {
  function showLetterForm(){
   document.getElementById("letterFormBox").style.display = "block";
  }
+ async function saveApplicantLetter(){
+  const appId = document.getElementById("letterApplicationId").value.trim();
+  const letter = document.getElementById("applicantLetterText").value.trim();
+  const message = document.getElementById("letterMessage");
+
+  if(!appId || !letter){
+    message.textContent = "Application ID এবং Letter লিখুন।";
+    return;
+  }
+
+  message.textContent = "Saving...";
+
+  const { error } = await db
+    .from("applicants")
+    .update({ applicant_letter: letter })
+    .eq("application_id", appId);
+
+  if(error){
+    message.textContent = "Error: " + error.message;
+  } else {
+    message.textContent = "চিঠি সফলভাবে সংরক্ষণ হয়েছে।";
+  }
+ }
  function showDocumentManager(){
   document.getElementById("documentManager").style.display = "block";
                                                       }
