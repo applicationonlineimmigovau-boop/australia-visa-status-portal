@@ -411,6 +411,9 @@ if (docData.documents && docData.documents.length > 0) {
   button.disabled=false;
  }
 });
+ function showDocumentManager(){
+  document.getElementById("documentManager").style.display = "block";
+                                                      }
 async function loadApplicantDocuments(){
   const id = document.getElementById("manageApplicationId").value.trim();
   const msg = document.getElementById("manageDocumentMessage");
