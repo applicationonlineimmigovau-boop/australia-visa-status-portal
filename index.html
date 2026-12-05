@@ -573,6 +573,8 @@ const captions = {...(applicant.document_captions || {})};
       if(uploadError) throw uploadError;
 
       paths.push(path);
+     const caption = prompt("এই ডকুমেন্টের বিবরণ লিখুন:");
+captions[path] = caption || "Document";
     }
 
     const {error:updateError} = await db
