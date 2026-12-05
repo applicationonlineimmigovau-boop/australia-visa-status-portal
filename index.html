@@ -448,7 +448,7 @@ if (docData.documents && docData.documents.length > 0) {
   }
 
   const title = document.createElement("p");
-  title.textContent = "দেখুন: " + name;
+  title.textContent = doc.caption || "Document";
   title.style.fontWeight = "bold";
   link.appendChild(title);
 
