@@ -457,7 +457,7 @@ if (docData.documents && docData.documents.length > 0) {
      }
   }
  }catch(err){
-  result.textContent="Unable to check status. Please try again later.";
+ result.textContent="Error: " + err.message;
   console.error(err);
  }finally{
   button.disabled=false;
