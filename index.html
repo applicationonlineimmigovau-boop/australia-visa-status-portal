@@ -380,18 +380,7 @@ result.appendChild(letterBox);
     row.append(strong,document.createTextNode(value||"Not available"));
     result.appendChild(row);
    });
-   ‎const letterBox = document.createElement("div");
-‎letterBox.style.cssText = "background:#f1f6ff;padding:15px;margin-top:15px;border-radius:10px;";
-‎
-‎const letterTitle = document.createElement("h3");
-‎letterTitle.textContent = "Letter from Admin";
-‎letterBox.appendChild(letterTitle);
-‎
-‎const letterText = document.createElement("p");
-‎letterText.style.whiteSpace = "pre-wrap";
-‎letterText.textContent = a.applicant_letter || "No letter available.";
-‎letterBox.appendChild(letterText);
-‎
+
    const response = await fetch(
   "https://vnngixpwhaijcsfknvsr.supabase.co/functions/v1/applicant-documents",
   {
