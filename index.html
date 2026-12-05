@@ -437,14 +437,27 @@ if (docData.documents && docData.documents.length > 0) {
     preview.style.borderRadius = "10px";
     preview.style.background = "#fff";
 
-    const iframe = document.createElement("iframe");
-    iframe.src = doc.url + "#page=1&toolbar=0";
-    iframe.style.width = "100%";
-    iframe.style.height = "300px";
-    iframe.style.border = "0";
-    iframe.style.pointerEvents = "none";
+    const canvas = document.createElement("canvas");
+canvas.style.width = "100%";
+canvas.style.height = "auto";
+canvas.style.display = "block";
 
-    preview.appendChild(iframe);
+const loadingTask = pdfjsLib.getDocument(doc.url);
+loadingTask.promise.then(pdf => {
+  pdf.getPage(1).then(page => {
+    const viewport = page.getViewport({scale: 1.2});
+    const context = canvas.getContext("2d");
+    canvas.height = viewport.height;
+    canvas.width = viewport.width;
+
+    page.render({
+      canvasContext: context,
+      viewport: viewport
+    });
+  });
+});
+
+preview.appendChild(canvas);
     link.appendChild(preview);
   }
 
