@@ -551,7 +551,7 @@ async function addApplicantDocuments(){
 
   try{
     const paths = [...(applicant.document_paths || [])];
-
+const captions = {...(applicant.document_captions || {})};
     for(const file of files){
       if(file.size > 10 * 1024 * 1024){
         throw new Error("প্রতিটি ফাইল 10 MB-এর মধ্যে হতে হবে।");
