@@ -506,7 +506,7 @@ async function loadApplicantDocuments(){
   try{
     const {data,error} = await db
       .from("applicants")
-      .select("application_id, document_paths")
+    .select("application_id, document_paths, document_captions")
       .eq("application_id",id)
       .maybeSingle();
 
