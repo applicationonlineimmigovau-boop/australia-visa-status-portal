@@ -874,6 +874,7 @@ async function adminLogout(){
  document.getElementById("adminPassword").value="";
 }
 function showApplicantForm(){
+  sessionStorage.setItem("adminSection", "applicantFormBox");
   document.getElementById("applicantFormBox").style.display = "block";
 }
 
