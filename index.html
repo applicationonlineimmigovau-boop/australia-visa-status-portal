@@ -646,8 +646,23 @@ captions[path] = caption || "Document";
         " | Visa: " + applicant.visa_type +
         " | Status: " + applicant.status;
 
-      item.appendChild(info);
-      content.appendChild(item);
+   item.appendChild(info);
+
+const deleteButton = document.createElement("button");
+deleteButton.textContent = "Delete Applicant";
+deleteButton.style.background = "#dc3545";
+deleteButton.style.color = "white";
+deleteButton.style.padding = "10px";
+deleteButton.style.border = "none";
+deleteButton.style.borderRadius = "6px";
+deleteButton.style.cursor = "pointer";
+
+deleteButton.onclick = function(){
+  deleteApplicant(applicant.application_id);
+};
+
+item.appendChild(deleteButton);
+content.appendChild(item);
     });
 
   } catch(err) {
