@@ -458,6 +458,9 @@ function hidePages(){
  }
  
 function showAdminLogin(){
+ sessionStorage.setItem("portalPage", "adminLogin");
+ sessionStorage.removeItem("adminSection");
+
  hidePages();
  document.getElementById("adminLogin").style.display="block";
  document.getElementById("menu").style.display="none";
