@@ -628,7 +628,9 @@ preview.appendChild(canvas);
   }
  }
  function showDocumentManager(){
+  sessionStorage.setItem("adminSection", "documentManager");
   document.getElementById("documentManager").style.display = "block";
+ }
                                                       }
 async function loadApplicantDocuments(){
   const id = document.getElementById("manageApplicationId").value.trim();
