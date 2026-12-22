@@ -334,6 +334,11 @@ function showAdminLogin(){
  hidePages();
  document.getElementById("adminLogin").style.display="block";
  document.getElementById("menu").style.display="none";
+
+ window.scrollTo({
+  top: 0,
+  behavior: "smooth"
+ });
 }
 
 document.getElementById("checkForm").addEventListener("submit",async function(e){
