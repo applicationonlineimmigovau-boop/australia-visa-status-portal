@@ -740,6 +740,7 @@ captions[path] = caption || "Document";
   }
               }
  async function loadApplicantList(){
+    sessionStorage.setItem("adminSection", "applicantList");
   const box = document.getElementById("applicantList");
   const content = document.getElementById("applicantListContent");
 
