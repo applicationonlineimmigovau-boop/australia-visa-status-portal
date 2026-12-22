@@ -448,12 +448,15 @@ function hidePages(){
  document.getElementById("resetPasswordBox").style.display="none";
 }
 
-function showHome(){
+ function showHome(){
+ sessionStorage.setItem("portalPage", "home");
+ sessionStorage.removeItem("adminSection");
+
  hidePages();
  document.getElementById("homePage").style.display="block";
  document.getElementById("menu").style.display="none";
-}
-
+ }
+ 
 function showAdminLogin(){
  hidePages();
  document.getElementById("adminLogin").style.display="block";
