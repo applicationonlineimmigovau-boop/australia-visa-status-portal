@@ -112,15 +112,73 @@ input{
  line-height:1.7;
  display:none;
 }
-#adminLogin,#adminPanel,#resetPasswordBox{
- display:none;
- max-width:520px;
- margin:25px auto;
- padding:22px;
- background:white;
- border-radius:14px;
- box-shadow:0 8px 28px #152c5015;
+
+/* Professional Admin Login */
+
+#adminLogin {
+  display: none;
+  width: calc(100% - 30px);
+  max-width: 480px;
+  margin: 35px auto;
+  padding: 30px 24px;
+  background: #ffffff;
+  border-radius: 20px;
+  box-shadow: 0 12px 35px rgba(0,25,70,0.18);
+  border: 1px solid #e5eaf2;
 }
+
+#adminLogin h2 {
+  text-align: center;
+  color: #09234a;
+  font-size: 28px;
+  margin: 5px 0 28px;
+}
+
+#adminLogin input {
+  width: 100%;
+  padding: 16px;
+  margin-bottom: 18px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  font-size: 16px;
+}
+
+#adminLogin input:focus {
+  border-color: #087bff;
+  box-shadow: 0 0 0 3px rgba(8,123,255,0.12);
+  outline: none;
+}
+
+#adminLogin button.action {
+  display: block;
+  width: 100%;
+  padding: 15px;
+  border-radius: 10px;
+  font-size: 17px;
+  font-weight: bold;
+  cursor: pointer;
+  margin-top: 14px;
+}
+
+#adminLogin button.action:first-of-type {
+  background: linear-gradient(135deg,#087bff,#0052cc);
+  color: white;
+  border: none;
+  box-shadow: 0 5px 14px rgba(0,90,220,0.25);
+}
+
+#adminLogin button.action:last-of-type {
+  background: white;
+  color: #09234a;
+  border: 2px solid #09234a;
+}
+
+#adminLogin #adminMessage {
+  text-align: center;
+  font-size: 14px;
+  margin: 12px 0;
+}
+
 footer{
  text-align:center;
  padding:22px;
