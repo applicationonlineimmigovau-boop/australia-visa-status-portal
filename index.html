@@ -609,6 +609,51 @@ captions[path] = caption || "Document";
     msg.textContent = "আপলোড ব্যর্থ হয়েছে: " + err.message;
   }
               }
+ async function loadApplicantList(){
+  const box = document.getElementById("applicantList");
+  const content = document.getElementById("applicantListContent");
+
+  box.style.display = "block";
+  content.textContent = "আবেদনকারীদের তথ্য লোড হচ্ছে...";
+
+  try {
+    const {data, error} = await db
+      .from("applicants")
+      .select("application_id, full_name, email, visa_type, status")
+      .order("created_at", {ascending: false});
+
+    if(error) throw error;
+
+    content.innerHTML = "";
+
+    if(!data || data.length === 0){
+      content.textContent = "কোনো আবেদনকারী পাওয়া যায়নি।";
+      return;
+    }
+
+    data.forEach(applicant => {
+      const item = document.createElement("div");
+      item.style.padding = "12px";
+      item.style.marginBottom = "12px";
+      item.style.border = "1px solid #ddd";
+      item.style.borderRadius = "8px";
+
+      const info = document.createElement("p");
+      info.textContent =
+        "নাম: " + applicant.full_name +
+        " | Application ID: " + applicant.application_id +
+        " | ইমেইল: " + applicant.email +
+        " | Visa: " + applicant.visa_type +
+        " | Status: " + applicant.status;
+
+      item.appendChild(info);
+      content.appendChild(item);
+    });
+
+  } catch(err) {
+    content.textContent = "তথ্য লোড হয়নি: " + err.message;
+  }
+ 
 async function adminLoginNow(){
  const msg=document.getElementById("adminMessage");
  msg.textContent="Checking...";
