@@ -873,6 +873,8 @@ async function adminLoginNow(){
   return;
  }
 
+  sessionStorage.setItem("portalPage", "adminPanel");
+ 
  document.getElementById("adminLogin").style.display="none";
  document.getElementById("adminPanel").style.display="block";
 }
