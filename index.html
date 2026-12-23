@@ -563,42 +563,78 @@ if (docData.documents && docData.documents.length > 0) {
   } else if (ext === "pdf") {
     const preview = document.createElement("div");
     preview.style.width = "100%";
-    preview.style.overflow = "visible";
+    preview.style.height = "150px";
+    preview.style.overflow = "hidden";
     preview.style.border = "1px solid #ddd";
     preview.style.borderRadius = "10px";
     preview.style.background = "#fff";
+    preview.style.position = "relative";
+    preview.style.cursor = "pointer";
+
+    const canvas = document.createElement("canvas");
+    canvas.style.width = "100%";
+    canvas.style.display = "block";
+
+    preview.appendChild(canvas);
 
     const loadingTask = pdfjsLib.getDocument(doc.url);
 
     loadingTask.promise.then(async pdf => {
+      const page = await pdf.getPage(1);
+      const viewport = page.getViewport({ scale: 1.2 });
+
+      canvas.width = viewport.width;
+      canvas.height = viewport.height;
+
+      await page.render({
+        canvasContext: canvas.getContext("2d"),
+        viewport: viewport
+      }).promise;
+    }).catch(error => {
+      console.error("PDF preview error:", error);
+    });
+
+    const moreText = document.createElement("div");
+    moreText.textContent = "PDF দেখতে এখানে ট্যাপ করুন";
+    moreText.style.padding = "10px";
+    moreText.style.textAlign = "center";
+    moreText.style.fontWeight = "bold";
+
+    preview.addEventListener("click", async () => {
+      preview.style.height = "auto";
+      preview.style.overflow = "visible";
+      moreText.remove();
+
+      const loadingTask = pdfjsLib.getDocument(doc.url);
+      const pdf = await loadingTask.promise;
+
+      preview.innerHTML = "";
+
       for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
         const page = await pdf.getPage(pageNumber);
         const viewport = page.getViewport({ scale: 1.2 });
+        const pageCanvas = document.createElement("canvas");
+        const context = pageCanvas.getContext("2d");
 
-        const canvas = document.createElement("canvas");
-        const context = canvas.getContext("2d");
+        pageCanvas.width = viewport.width;
+        pageCanvas.height = viewport.height;
+        pageCanvas.style.width = "100%";
+        pageCanvas.style.height = "auto";
+        pageCanvas.style.display = "block";
+        pageCanvas.style.marginBottom = "10px";
 
-        canvas.width = viewport.width;
-        canvas.height = viewport.height;
-        canvas.style.width = "100%";
-        canvas.style.height = "auto";
-        canvas.style.display = "block";
-        canvas.style.marginBottom = "10px";
+        preview.appendChild(pageCanvas);
 
         await page.render({
           canvasContext: context,
           viewport: viewport
         }).promise;
-
-        preview.appendChild(canvas);
       }
-    }).catch(error => {
-      console.error("PDF preview error:", error);
     });
 
-    result.appendChild(title);
+    preview.appendChild(moreText);
     result.appendChild(preview);
-
+   
   } else {
     const link = document.createElement("a");
     link.href = doc.url;
