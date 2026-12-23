@@ -1357,6 +1357,11 @@ if(window.location.hash.includes("type=recovery")){
 
   // Restore the previous page after refresh
   window.addEventListener("load", async function () {
+   // DIRECT ADMIN LOGIN
+if (window.location.hash === "#admin-login") {
+  showPage("login", false);
+  return;
+}
     let savedPage = "home";
 
     try {
