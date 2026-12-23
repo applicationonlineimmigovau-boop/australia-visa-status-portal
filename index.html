@@ -1185,98 +1185,221 @@ if(window.location.hash.includes("type=recovery")){
   </div>
 </section>
  <script>
-// CENTRAL PAGE MEMORY SYSTEM
+  
+// CENTRAL PAGE NAVIGATION AND MEMORY SYSTEM
 (function () {
   const KEY = "australiaPortalLastPage";
 
-  const ids = [
-    "homePage",
-    "adminLogin",
-    "adminPanel",
-    "applicantFormBox",
-    "applicantList",
-    "documentManager"
-  ];
+  const home = document.getElementById("homePage");
+  const login = document.getElementById("adminLogin");
+  const panel = document.getElementById("adminPanel");
+  const vevo = document.querySelector(".visa-info-page");
+  const menu = document.getElementById("menu");
 
-  function savePage() {
-    const state = {};
+  const addPage = document.getElementById("applicantFormBox");
+  const docsPage = document.getElementById("documentManager");
+  const listPage = document.getElementById("applicantList");
 
-    ids.forEach(id => {
-      const el = document.getElementById(id);
-      if (el) {
-        state[id] = el.style.display;
-      }
-    });
-
-    localStorage.setItem(KEY, JSON.stringify(state));
+  if (!home || !login || !panel || !vevo ||
+      !addPage || !docsPage || !listPage) {
+    console.error("Page navigation: required section missing.");
+    return;
   }
 
-  const observer = new MutationObserver(savePage);
+  let currentPage = "home";
 
+  function savePage(page) {
+    try {
+      localStorage.setItem(KEY, page);
+    } catch (e) {
+      console.error("Page memory could not be saved.", e);
+    }
+  }
+
+  function hideAllPages() {
+    home.style.display = "none";
+    login.style.display = "none";
+    panel.style.display = "none";
+    vevo.style.display = "none";
+
+    addPage.style.display = "none";
+    docsPage.style.display = "none";
+    listPage.style.display = "none";
+
+    if (menu) menu.style.display = "none";
+  }
+
+  const adminButtons = Array.from(
+    panel.querySelectorAll(":scope > button.action")
+  ).slice(0, 3);
+
+  const backButton = document.createElement("button");
+  backButton.type = "button";
+  backButton.className = "action";
+  backButton.textContent = "← Back to Admin Panel";
+  backButton.style.display = "none";
+  backButton.onclick = function () {
+    showPage("admin");
+  };
+
+  panel.insertBefore(backButton, panel.children[2] || null);
+
+  function showPage(page, shouldSave = true) {
+    hideAllPages();
+
+    currentPage = page;
+
+    if (shouldSave) savePage(page);
+
+    if (page === "home") {
+      home.style.display = "block";
+    }
+
+    else if (page === "login") {
+      login.style.display = "block";
+    }
+
+    else if (page === "vevo") {
+      vevo.style.display = "block";
+    }
+
+    else if (
+      page === "admin" ||
+      page === "add" ||
+      page === "docs" ||
+      page === "list"
+    ) {
+      panel.style.display = "block";
+
+      adminButtons.forEach(button => {
+        button.style.display = page === "admin" ? "block" : "none";
+      });
+
+      backButton.style.display =
+        page === "admin" ? "none" : "block";
+
+      if (page === "add") {
+        addPage.style.display = "block";
+      }
+
+      if (page === "docs") {
+        docsPage.style.display = "block";
+      }
+
+      if (page === "list") {
+        listPage.style.display = "block";
+      }
+    }
+
+    if (window.scrollY > 0) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }
+
+  // Existing navigation functions
+  window.showHome = function () {
+    showPage("home");
+  };
+
+  window.showAdminLogin = function () {
+    showPage("login");
+  };
+
+  // Add a VEVO menu option for the existing VEVO content
+  if (menu && !document.getElementById("vevoMenuButton")) {
+    const vevoButton = document.createElement("button");
+    vevoButton.id = "vevoMenuButton";
+    vevoButton.textContent = "VEVO Information";
+    vevoButton.onclick = function () {
+      showPage("vevo");
+    };
+    menu.appendChild(vevoButton);
+  }
+
+  // Admin login: open Admin Panel only after successful verification
+  const originalAdminLogin = window.adminLoginNow;
+
+  window.adminLoginNow = async function () {
+    await originalAdminLogin();
+
+    if (panel.style.display === "block") {
+      showPage("admin");
+    }
+  };
+
+  // Admin subsections
+  window.showApplicantForm = function () {
+    showPage("add");
+  };
+
+  const originalDocumentManager = window.showDocumentManager;
+
+  window.showDocumentManager = function () {
+    originalDocumentManager();
+    showPage("docs");
+  };
+
+  const originalApplicantList = window.loadApplicantList;
+
+  window.loadApplicantList = function () {
+    const result = originalApplicantList();
+    showPage("list");
+    return result;
+  };
+
+  // Restore the previous page after refresh
   window.addEventListener("load", async function () {
-    const saved = localStorage.getItem(KEY);
-    if (!saved) return;
-
-    let state;
+    let savedPage = "home";
 
     try {
-      state = JSON.parse(saved);
+      savedPage = localStorage.getItem(KEY) || "home";
     } catch (e) {
+      savedPage = "home";
+    }
+
+    const adminPages = ["admin", "add", "docs", "list"];
+
+    if (adminPages.includes(savedPage)) {
+      try {
+        const { data, error } = await db.auth.getSession();
+        const user = data?.session?.user;
+
+        if (error || !user) {
+          showPage("home");
+          return;
+        }
+
+        const { data: admin, error: adminError } = await db
+          .from("admin_users")
+          .select("user_id")
+          .eq("user_id", user.id)
+          .maybeSingle();
+
+        if (adminError || !admin) {
+          await db.auth.signOut();
+          showPage("home");
+          return;
+        }
+
+        showPage(savedPage, false);
+
+        if (savedPage === "list") {
+          window.loadApplicantList();
+        }
+
+      } catch (e) {
+        console.error("Admin page restoration failed.", e);
+        showPage("home");
+      }
+
       return;
     }
 
-    const adminWasOpen =
-      state.adminPanel === "block" ||
-      state.applicantFormBox === "block" ||
-      state.applicantList === "block" ||
-      state.documentManager === "block";
-
-    if (adminWasOpen) {
-      const { data } = await db.auth.getSession();
-      const user = data.session?.user;
-
-      if (!user) {
-        showHome();
-        return;
-      }
-
-      const { data: admin, error } = await db
-        .from("admin_users")
-        .select("user_id")
-        .eq("user_id", user.id)
-        .maybeSingle();
-
-      if (error || !admin) {
-        await db.auth.signOut();
-        showHome();
-        return;
-      }
+    if (["home", "login", "vevo"].includes(savedPage)) {
+      showPage(savedPage, false);
+    } else {
+      showPage("home");
     }
-
-    ids.forEach(id => {
-      const el = document.getElementById(id);
-      if (el && state[id] !== undefined) {
-        el.style.display = state[id];
-      }
-    });
-
-    document.getElementById("menu").style.display = "none";
-
-    if (state.applicantList === "block") {
-      loadApplicantList();
-    }
-  });
-
-  window.addEventListener("load", function () {
-    ids.forEach(id => {
-      const el = document.getElementById(id);
-      if (el) {
-        observer.observe(el, {
-          attributes: true,
-          attributeFilter: ["style"]
-        });
-      }
-    });
   });
 
 })();
