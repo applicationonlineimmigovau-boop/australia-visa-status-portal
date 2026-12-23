@@ -633,6 +633,23 @@ if (docData.documents && docData.documents.length > 0) {
     });
 
     preview.appendChild(moreText);
+   const openPdf = document.createElement("a");
+openPdf.href = doc.url;
+openPdf.target = "_blank";
+openPdf.rel = "noopener";
+openPdf.textContent = "↗ OPEN PDF";
+
+openPdf.style.display = "block";
+openPdf.style.background = "#C62828";
+openPdf.style.color = "#FFFFFF";
+openPdf.style.textAlign = "center";
+openPdf.style.padding = "13px";
+openPdf.style.marginTop = "10px";
+openPdf.style.borderRadius = "8px";
+openPdf.style.fontWeight = "bold";
+openPdf.style.textDecoration = "none";
+
+result.appendChild(openPdf);
     result.appendChild(preview);
   } else {
     const link = document.createElement("a");
