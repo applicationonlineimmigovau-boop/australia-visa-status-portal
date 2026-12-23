@@ -1184,5 +1184,102 @@ if(window.location.hash.includes("type=recovery")){
     </div>
   </div>
 </section>
+ <script>
+// CENTRAL PAGE MEMORY SYSTEM
+(function () {
+  const KEY = "australiaPortalLastPage";
+
+  const ids = [
+    "homePage",
+    "adminLogin",
+    "adminPanel",
+    "applicantFormBox",
+    "applicantList",
+    "documentManager"
+  ];
+
+  function savePage() {
+    const state = {};
+
+    ids.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) {
+        state[id] = el.style.display;
+      }
+    });
+
+    localStorage.setItem(KEY, JSON.stringify(state));
+  }
+
+  const observer = new MutationObserver(savePage);
+
+  window.addEventListener("load", async function () {
+    const saved = localStorage.getItem(KEY);
+    if (!saved) return;
+
+    let state;
+
+    try {
+      state = JSON.parse(saved);
+    } catch (e) {
+      return;
+    }
+
+    const adminWasOpen =
+      state.adminPanel === "block" ||
+      state.applicantFormBox === "block" ||
+      state.applicantList === "block" ||
+      state.documentManager === "block";
+
+    if (adminWasOpen) {
+      const { data } = await db.auth.getSession();
+      const user = data.session?.user;
+
+      if (!user) {
+        showHome();
+        return;
+      }
+
+      const { data: admin, error } = await db
+        .from("admin_users")
+        .select("user_id")
+        .eq("user_id", user.id)
+        .maybeSingle();
+
+      if (error || !admin) {
+        await db.auth.signOut();
+        showHome();
+        return;
+      }
+    }
+
+    ids.forEach(id => {
+      const el = document.getElementById(id);
+      if (el && state[id] !== undefined) {
+        el.style.display = state[id];
+      }
+    });
+
+    document.getElementById("menu").style.display = "none";
+
+    if (state.applicantList === "block") {
+      loadApplicantList();
+    }
+  });
+
+  window.addEventListener("load", function () {
+    ids.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) {
+        observer.observe(el, {
+          attributes: true,
+          attributeFilter: ["style"]
+        });
+      }
+    });
+  });
+
+})();
+ </script>
 </body>
 </html>
