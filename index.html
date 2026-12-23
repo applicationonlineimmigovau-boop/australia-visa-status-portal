@@ -560,7 +560,7 @@ if (docData.documents && docData.documents.length > 0) {
     link.appendChild(title);
     result.appendChild(link);
 
-  } else if (ext === "pdf") {
+    } else if (ext === "pdf") {
     const preview = document.createElement("div");
     preview.style.width = "100%";
     preview.style.height = "150px";
@@ -634,7 +634,6 @@ if (docData.documents && docData.documents.length > 0) {
 
     preview.appendChild(moreText);
     result.appendChild(preview);
-   
   } else {
     const link = document.createElement("a");
     link.href = doc.url;
