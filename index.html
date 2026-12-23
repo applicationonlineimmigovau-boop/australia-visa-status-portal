@@ -44,22 +44,30 @@ header{
  flex:1;
 }
 .menu{
- display:none;
- background:transparent;
- box-shadow:none;
+  display:none;
+  position:fixed;
+  top:92px;
+  left:0;
+  right:0;
+  bottom:0;
+  z-index:9999;
+  overflow-y:auto;
+  background:#eaf2fb;
+  box-shadow:0 8px 20px rgba(0,0,0,0.25);
 }
+
 .menu button{
- display:block;
- width:100%;
- text-align:left;
- background:white;
- color:#17243b;
- border:0;
- border-bottom:1px solid #eee;
- border-radius:0;
- padding:17px 22px;
- margin:0;
- font-size:15px;
+  display:block;
+  width:100%;
+  text-align:left;
+  background:#eaf2fb;
+  color:#09234a;
+  border:0;
+  border-bottom:1px solid #c8d8eb;
+  border-radius:0;
+  padding:17px 22px;
+  margin:0;
+  font-size:16px;
 }
 .hero{
  background:transparent;
