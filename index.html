@@ -537,16 +537,16 @@ if (docData.documents && docData.documents.length > 0) {
   const name = doc.name || "Document";
   const ext = name.split(".").pop().toLowerCase();
 
-  const link = document.createElement("a");
-  link.href = doc.url;
-  link.target = "_blank";
-  link.rel = "noopener";
-  link.style.display = "block";
-  link.style.margin = "20px 0";
-  link.style.textDecoration = "none";
-  link.style.color = "#17243b";
+  const title = document.createElement("p");
+  title.textContent = doc.caption || "Document";
+  title.style.fontWeight = "bold";
 
   if (["jpg", "jpeg", "png"].includes(ext)) {
+    const link = document.createElement("a");
+    link.href = doc.url;
+    link.target = "_blank";
+    link.rel = "noopener";
+
     const img = document.createElement("img");
     img.src = doc.url;
     img.alt = name;
@@ -557,47 +557,57 @@ if (docData.documents && docData.documents.length > 0) {
     img.style.background = "#fff";
 
     link.appendChild(img);
+    link.appendChild(title);
+    result.appendChild(link);
 
   } else if (ext === "pdf") {
     const preview = document.createElement("div");
     preview.style.width = "100%";
-    preview.style.height = "300px";
-    preview.style.overflow = "hidden";
+    preview.style.overflow = "visible";
     preview.style.border = "1px solid #ddd";
     preview.style.borderRadius = "10px";
     preview.style.background = "#fff";
 
-    const canvas = document.createElement("canvas");
-canvas.style.width = "100%";
-canvas.style.height = "auto";
-canvas.style.display = "block";
+    const loadingTask = pdfjsLib.getDocument(doc.url);
 
-const loadingTask = pdfjsLib.getDocument(doc.url);
-loadingTask.promise.then(pdf => {
-  pdf.getPage(1).then(page => {
-    const viewport = page.getViewport({scale: 1.2});
-    const context = canvas.getContext("2d");
-    canvas.height = viewport.height;
-    canvas.width = viewport.width;
+    loadingTask.promise.then(async pdf => {
+      for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
+        const page = await pdf.getPage(pageNumber);
+        const viewport = page.getViewport({ scale: 1.2 });
 
-    page.render({
-      canvasContext: context,
-      viewport: viewport
+        const canvas = document.createElement("canvas");
+        const context = canvas.getContext("2d");
+
+        canvas.width = viewport.width;
+        canvas.height = viewport.height;
+        canvas.style.width = "100%";
+        canvas.style.height = "auto";
+        canvas.style.display = "block";
+        canvas.style.marginBottom = "10px";
+
+        await page.render({
+          canvasContext: context,
+          viewport: viewport
+        }).promise;
+
+        preview.appendChild(canvas);
+      }
+    }).catch(error => {
+      console.error("PDF preview error:", error);
     });
-  });
-});
 
-preview.appendChild(canvas);
-   link.style.cursor = "pointer";
-    link.appendChild(preview);
+    result.appendChild(title);
+    result.appendChild(preview);
+
+  } else {
+    const link = document.createElement("a");
+    link.href = doc.url;
+    link.target = "_blank";
+    link.rel = "noopener";
+    link.textContent = name;
+    result.appendChild(link);
+    result.appendChild(title);
   }
-
-  const title = document.createElement("p");
-  title.textContent = doc.caption || "Document";
-  title.style.fontWeight = "bold";
-  link.appendChild(title);
-
-  result.appendChild(link);
 });
      }
   }
