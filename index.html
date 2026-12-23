@@ -649,8 +649,8 @@ openPdf.style.borderRadius = "8px";
 openPdf.style.fontWeight = "bold";
 openPdf.style.textDecoration = "none";
 
-   preview.appendChild(openPdf);
-    result.appendChild(preview);
+   result.appendChild(preview);
+result.appendChild(openPdf);
   } else {
     const link = document.createElement("a");
     link.href = doc.url;
