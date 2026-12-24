@@ -1023,6 +1023,8 @@ if (docData.documents && docData.documents.length > 0) {
   docData.documents.forEach((doc, index) => {
   const name = doc.name || doc.file_name || "Document";
   const ext = name.split(".").pop().toLowerCase();
+  const isImage = ["jpg", "jpeg", "png", "webp", "gif"].includes(ext);
+  const isPdf = ext === "pdf";
   const captionMap = {
     ...savedDocumentCaptions,
     ...(docData.applicant?.document_captions || {}),
@@ -1037,30 +1039,75 @@ if (docData.documents && docData.documents.length > 0) {
     "";
 
   const card = document.createElement("section");
-  card.className = "applicant-document-card";
+  card.className = "applicant-document-card document-layout-card";
 
-  // Keep the document filename and Open action together at the top.
-  const title = document.createElement("p");
-  title.textContent = name;
-  title.className = "applicant-document-title";
-  title.style.cssText = "font-weight:800;margin:0 0 10px;overflow-wrap:anywhere;color:#f2f7ff;line-height:1.45;";
+  // File heading: compact red file badge and full filename.
+  const heading = document.createElement("div");
+  heading.className = "document-file-heading";
+  const fileBadge = document.createElement("span");
+  fileBadge.className = "document-file-badge";
+  fileBadge.textContent = isPdf ? "PDF" : (isImage ? "IMG" : "FILE");
+  const fileName = document.createElement("strong");
+  fileName.className = "document-file-name";
+  fileName.textContent = name;
+  heading.append(fileBadge, fileName);
+  card.appendChild(heading);
 
-  const openLink = document.createElement("a");
-  openLink.href = doc.url;
-  openLink.target = "_blank";
-  openLink.rel = "noopener";
-  openLink.textContent = "OPEN";
-  openLink.className = "document-open-link";
-  openLink.style.cssText = "display:block;width:100%;box-sizing:border-box;background:#e8b99a;color:#24364a;text-align:center;padding:13px 16px;margin:0 0 14px;border-radius:9px;font-weight:800;text-decoration:none;font-size:17px;";
+  // Preview and charcoal attachment footer.
+  const previewShell = document.createElement("div");
+  previewShell.className = "document-attachment-shell";
+  const preview = document.createElement("div");
+  preview.className = isPdf ? "document-preview-compact document-preview-frame" : "document-image-frame";
+  preview.title = "Tap to expand or collapse";
+  previewShell.appendChild(preview);
 
-  const description = document.createElement("div");
-  description.className = "applicant-document-description";
-  description.innerHTML = sanitizeDescriptionHtml(savedCaption);
-  if (!description.innerHTML.trim()) {
-    description.textContent = "No description provided.";
+  const footer = document.createElement("div");
+  footer.className = "document-attachment-footer";
+  const footerBadge = document.createElement("span");
+  footerBadge.className = "document-footer-badge";
+  footerBadge.textContent = isPdf ? "PDF" : (isImage ? "IMG" : "FILE");
+  const shortName = document.createElement("span");
+  shortName.className = "document-footer-name";
+  shortName.textContent = name;
+  shortName.title = name;
+
+  const downloadLink = document.createElement("a");
+  downloadLink.className = "document-footer-action";
+  downloadLink.href = doc.url;
+  downloadLink.download = name;
+  downloadLink.setAttribute("aria-label", "Download " + name);
+  downloadLink.title = "Download";
+  downloadLink.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20h14v-2H5v2zM11 2h2v10l3.5-3.5 1.4 1.4L12 16l-5.9-6.1 1.4-1.4L11 12V2z"/></svg>';
+
+  const driveLink = document.createElement("a");
+  driveLink.className = "document-footer-action document-drive-action";
+  driveLink.href = doc.url;
+  driveLink.target = "_blank";
+  driveLink.rel = "noopener";
+  driveLink.setAttribute("aria-label", "Open document");
+  driveLink.title = "Open document";
+  driveLink.innerHTML = '<svg viewBox="0 0 87 78" aria-hidden="true"><path d="M28 2h20L18 54H0L28 2z" fill="#fff"/><path d="M48 2 87 69H67L28 2h20z" fill="#fff"/><path d="M18 54h59L67 69H9L18 54z" fill="#fff"/></svg>';
+
+  footer.append(footerBadge, shortName, downloadLink, driveLink);
+  previewShell.appendChild(footer);
+  card.appendChild(previewShell);
+
+  // Description is shown below the preview, not hidden behind the filename.
+  const descriptionCard = document.createElement("div");
+  descriptionCard.className = "applicant-document-description document-description-panel";
+  const descriptionHeading = document.createElement("div");
+  descriptionHeading.className = "document-description-heading";
+  descriptionHeading.innerHTML = '<span class="document-info-icon">i</span><strong>Description</strong>';
+  const descriptionBody = document.createElement("div");
+  descriptionBody.className = "document-description-body";
+  descriptionBody.innerHTML = sanitizeDescriptionHtml(savedCaption);
+  if (!descriptionBody.innerHTML.trim()) {
+    descriptionBody.textContent = "No description provided.";
   }
+  descriptionCard.append(descriptionHeading, descriptionBody);
+  card.appendChild(descriptionCard);
 
-  if (["jpg", "jpeg", "png", "webp"].includes(ext)) {
+  if (isImage) {
     const img = document.createElement("img");
     img.src = doc.url;
     img.alt = name;
@@ -1068,25 +1115,10 @@ if (docData.documents && docData.documents.length > 0) {
     img.title = "Tap to expand or collapse";
     img.addEventListener("click", () => {
       img.classList.toggle("expanded");
+      preview.classList.toggle("image-preview-expanded", img.classList.contains("expanded"));
     });
-
-    card.appendChild(title);
-    card.appendChild(openLink);
-    card.appendChild(img);
-    card.appendChild(description);
-
-    const imageDownload = document.createElement("a");
-    imageDownload.href = doc.url;
-    imageDownload.download = name;
-    imageDownload.textContent = "↓ Download";
-    imageDownload.className = "document-download-link";
-    card.appendChild(imageDownload);
-    result.appendChild(card);
-
-  } else if (ext === "pdf") {
-    const preview = document.createElement("div");
-    preview.className = "document-preview-compact";
-    preview.title = "Tap to expand or collapse the PDF preview";
+    preview.appendChild(img);
+  } else if (isPdf) {
     const loadingTask = pdfjsLib.getDocument(doc.url);
     let pdfDocument = null;
     let firstPageCanvas = null;
@@ -1097,7 +1129,7 @@ if (docData.documents && docData.documents.length > 0) {
       const page = await pdfDocument.getPage(1);
       const baseViewport = page.getViewport({ scale: 1 });
       const targetWidth = Math.max(260, preview.clientWidth || 420);
-      const scale = Math.min(targetWidth / baseViewport.width, 0.8);
+      const scale = Math.min(targetWidth / baseViewport.width, 1.05);
       const viewport = page.getViewport({ scale });
       firstPageCanvas = document.createElement("canvas");
       firstPageCanvas.width = Math.ceil(viewport.width);
@@ -1142,26 +1174,11 @@ if (docData.documents && docData.documents.length > 0) {
       }
     });
     renderPdfPreview().catch(error => console.error("PDF preview error:", error));
-
-    card.appendChild(title);
-    card.appendChild(openLink);
-    card.appendChild(preview);
-    card.appendChild(description);
-
-    const pdfDownload = document.createElement("a");
-    pdfDownload.href = doc.url;
-    pdfDownload.download = name;
-    pdfDownload.textContent = "↓ Download";
-    pdfDownload.className = "document-download-link";
-    card.appendChild(pdfDownload);
-    result.appendChild(card);
-
   } else {
-    card.appendChild(title);
-    card.appendChild(openLink);
-    card.appendChild(description);
-    result.appendChild(card);
+    preview.textContent = "Preview unavailable for this file type.";
   }
+
+  result.appendChild(card);
 });
      }
   }
@@ -1660,6 +1677,106 @@ if(window.location.hash.includes("type=recovery")){
   text-align:center!important;text-decoration:none!important;font-weight:800!important;
   border-radius:9px!important;padding:13px 16px!important;margin:0 0 14px!important;
   font-size:17px!important;
+}
+
+
+/* Exact compact document attachment layout: no separate OPEN button */
+.document-layout-card{
+  background:transparent!important;border:0!important;box-shadow:none!important;
+  padding:0!important;margin:20px 0!important;overflow:visible!important;color:#f2f7ff!important;
+}
+.document-file-heading{
+  display:flex;align-items:center;gap:13px;background:#061f3d;
+  border:1.5px solid #28618d;border-radius:18px;padding:18px 20px;
+  margin:0 0 14px;min-height:78px;box-sizing:border-box;
+}
+.document-file-badge,.document-footer-badge{
+  flex:0 0 auto;display:flex;align-items:center;justify-content:center;
+  width:43px;height:48px;border-radius:5px;background:#f32632;color:#fff;
+  font-size:13px;font-weight:900;letter-spacing:-.5px;
+}
+.document-file-name{
+  min-width:0;overflow-wrap:anywhere;color:#f5f8ff;font-size:17px;
+  line-height:1.4;font-weight:800;
+}
+.document-attachment-shell{
+  overflow:hidden;border:2px solid #657184;border-radius:18px;
+  background:#30343e;box-shadow:0 3px 9px rgba(0,0,0,.28);margin:0 0 16px;
+}
+.document-preview-frame,.document-image-frame{
+  height:245px;max-height:245px;overflow:hidden;position:relative;
+  display:flex;align-items:flex-start;justify-content:center;
+  background:#30343e;border:0!important;border-radius:0!important;
+  cursor:zoom-in;padding:12px;box-sizing:border-box;
+}
+.document-preview-frame canvas{display:block;width:100%;height:auto;background:#fff;max-width:100%;}
+.document-image-frame .document-image-preview{
+  display:block;width:100%;height:100%;max-height:100%;object-fit:contain;
+  object-position:center top;background:#fff;border-radius:0;cursor:zoom-in;
+}
+.document-image-frame.image-preview-expanded{
+  height:auto;max-height:none;overflow:visible;cursor:zoom-out;
+}
+.document-image-frame .document-image-preview.expanded{
+  height:auto;max-height:none;object-fit:contain;
+}
+.document-preview-expanded{
+  height:auto!important;max-height:none!important;overflow:visible!important;
+  display:block!important;cursor:zoom-out!important;
+}
+.document-preview-expanded canvas{margin:0 auto 10px;}
+.document-preview-frame::after,.document-image-frame:not(.image-preview-expanded)::after{
+  content:"";display:none;
+}
+.document-attachment-footer{
+  min-height:82px;display:flex;align-items:center;gap:13px;
+  padding:12px 16px;background:#252831;color:#f4f6fa;box-sizing:border-box;
+}
+.document-footer-badge{width:42px;height:48px;font-size:12px;}
+.document-footer-name{
+  min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font-size:16px;color:#f4f6fa;
+}
+.document-footer-action{
+  flex:0 0 44px;width:44px;height:48px;display:flex;align-items:center;
+  justify-content:center;color:#f5f6f8;text-decoration:none;border:0;
+}
+.document-footer-action svg{width:29px;height:29px;fill:currentColor;}
+.document-drive-action{border-left:1px solid #737984;padding-left:10px;margin-left:1px;}
+.document-drive-action svg{width:33px;height:30px;}
+.document-description-panel{
+  display:block!important;background:#061f3d!important;color:#f3f7ff!important;
+  border:1.5px solid #28618d!important;border-radius:18px!important;
+  padding:18px 20px!important;margin:0!important;white-space:normal!important;
+  box-shadow:none!important;
+}
+.document-description-heading{
+  display:flex;align-items:center;gap:12px;padding-bottom:13px;
+  margin-bottom:14px;border-bottom:1px solid #71869d;color:#fff;font-size:22px;
+}
+.document-info-icon{
+  width:30px;height:30px;border-radius:50%;display:inline-flex;align-items:center;
+  justify-content:center;background:#fff;color:#092747;font-weight:900;font-size:21px;
+  font-family:Arial,sans-serif;
+}
+.document-description-body{
+  color:#f3f7ff!important;line-height:1.7;font-size:16px;overflow-wrap:anywhere;
+}
+.document-description-body p{margin:0 0 10px;}
+.document-description-body h1{font-size:1.45rem;font-weight:800;margin:8px 0;}
+.document-description-body h2{font-size:1.25rem;font-weight:800;margin:8px 0;}
+.document-description-body h3,.document-description-body h4{font-size:1.12rem;font-weight:800;margin:8px 0;}
+.document-description-body strong,.document-description-body b{font-weight:900;color:#fff;}
+.document-description-body small{font-size:.78rem;color:#c8dcf2;}
+@media(max-width:480px){
+ .document-file-heading{padding:14px 15px;gap:10px;}
+ .document-file-name{font-size:15px;}
+ .document-preview-frame,.document-image-frame{height:220px;max-height:220px;padding:9px;}
+ .document-attachment-footer{min-height:70px;padding:10px;gap:9px;}
+ .document-footer-name{font-size:14px;}
+ .document-footer-action{flex-basis:37px;width:37px;}
+ .document-description-panel{padding:15px!important;}
+ .document-description-heading{font-size:20px;}
 }
 
 </style>
