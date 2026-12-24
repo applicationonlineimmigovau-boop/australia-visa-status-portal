@@ -511,6 +511,21 @@ footer{
           onclick="addApplicantDocuments()">
     Upload New Documents
   </button>
+
+  <hr style="margin:24px 0;border-color:#444;">
+  <h3>Applicant Profile Details</h3>
+  <p style="color:#cbd5e1;line-height:1.5;">প্রথমে উপরের Find Applicant চাপুন। তারপর নিচে প্রোফাইলের তথ্য লিখে সংরক্ষণ করুন।</p>
+  <label>Date of Birth</label>
+  <input type="date" id="profileDateOfBirth">
+  <label>Phone Number</label>
+  <input type="tel" id="profilePhoneNumber" placeholder="Phone number">
+  <label>Address</label>
+  <textarea id="profileAddress" rows="3" style="width:100%;padding:14px;border-radius:9px;"></textarea>
+  <label>Profile Photo</label>
+  <input type="file" id="profilePhotoFile" accept="image/jpeg,image/png">
+  <p id="profilePhotoMessage" style="color:#cbd5e1;"></p>
+  <button class="action" type="button" onclick="saveApplicantProfile()">Save Profile Details</button>
+  <p id="profileSaveMessage" style="color:#cbd5e1;"></p>
 </div>
  
 <div id="applicantFormBox" style="display:none;">
@@ -697,9 +712,70 @@ if (!response.ok) {
   throw new Error(docData.error || "Documents could not be loaded");
 }
 
+// Build the applicant's profile card using only the verified response.
+if (docData.applicant) {
+  const profileCard = document.createElement("section");
+  profileCard.style.cssText = "margin:18px 0;padding:18px;background:#fff;border:1px solid #dbe4ef;border-radius:16px;color:#17243b;box-shadow:0 5px 18px rgba(0,0,0,.07);";
+  const profileTop = document.createElement("div");
+  profileTop.style.cssText = "display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px;";
+  if (docData.profile?.profile_photo_url) {
+    const photo = document.createElement("img");
+    photo.src = docData.profile.profile_photo_url;
+    photo.alt = "Applicant profile";
+    photo.style.cssText = "width:92px;height:92px;border-radius:50%;object-fit:cover;border:3px solid #dbeafe;";
+    profileTop.appendChild(photo);
+  }
+  const identity = document.createElement("div");
+  const personName = document.createElement("h2");
+  personName.textContent = docData.applicant.full_name || "Applicant";
+  personName.style.cssText = "margin:0 0 6px;font-size:22px;color:#09234a;";
+  const appIdLine = document.createElement("p");
+  appIdLine.textContent = "Application ID: " + (docData.applicant.application_id || "");
+  appIdLine.style.margin = "0";
+  identity.append(personName, appIdLine);
+  profileTop.appendChild(identity);
+  profileCard.appendChild(profileTop);
+
+  const addProfileSection = (headingText, entries) => {
+    const h = document.createElement("h3");
+    h.textContent = headingText;
+    h.style.cssText = "margin:18px 0 8px;color:#0b376b;border-bottom:1px solid #e5edf6;padding-bottom:7px;";
+    profileCard.appendChild(h);
+    entries.forEach(([label, value]) => {
+      const row = document.createElement("p");
+      row.style.cssText = "margin:8px 0;overflow-wrap:anywhere;";
+      const strong = document.createElement("strong");
+      strong.textContent = label + ": ";
+      row.append(strong, document.createTextNode(value || "Not provided"));
+      profileCard.appendChild(row);
+    });
+  };
+  addProfileSection("Personal Information", [
+    ["Date of Birth", docData.profile?.date_of_birth],
+    ["Email", docData.applicant.email],
+    ["Phone", docData.profile?.phone_number],
+    ["Address", docData.profile?.address]
+  ]);
+  addProfileSection("Visa Information", [
+    ["Visa Type", docData.applicant.visa_type],
+    ["Status", docData.applicant.status],
+    ["Last Updated", docData.applicant.updated_at ? new Date(docData.applicant.updated_at).toLocaleString("en-GB") : "Not available"]
+  ]);
+  if (docData.applicant.applicant_letter) {
+    const letterHeading = document.createElement("h3");
+    letterHeading.textContent = "Letter from Admin";
+    letterHeading.style.cssText = "margin:18px 0 8px;color:#0b376b;";
+    const letter = document.createElement("div");
+    letter.textContent = docData.applicant.applicant_letter;
+    letter.style.cssText = "white-space:pre-wrap;background:#f4f7fb;padding:14px;border-radius:10px;line-height:1.7;";
+    profileCard.append(letterHeading, letter);
+  }
+  result.appendChild(profileCard);
+}
+
 if (docData.documents && docData.documents.length > 0) {
   const heading = document.createElement("h3");
-  heading.textContent = "Your Documents";
+  heading.textContent = "Verified Documents";
   result.appendChild(heading);
 
   docData.documents.forEach(doc => {
@@ -897,7 +973,7 @@ async function loadApplicantDocuments(){
     await ensureDb();
     const {data,error} = await db
       .from("applicants")
-    .select("application_id, document_paths, document_captions")
+    .select("id, application_id, document_paths, document_captions")
       .eq("application_id",id)
       .maybeSingle();
 
@@ -910,6 +986,18 @@ async function loadApplicantDocuments(){
 
     window.currentDocumentApplicant = data;
     msg.textContent = "আবেদনকারী পাওয়া গেছে।";
+
+    // Load the applicant's profile fields for admin editing.
+    const { data: profileData, error: profileError } = await db
+      .from("applicant_profiles")
+      .select("date_of_birth, phone_number, address")
+      .eq("applicant_id", data.id)
+      .maybeSingle();
+    if (profileError) throw profileError;
+    document.getElementById("profileDateOfBirth").value = profileData?.date_of_birth || "";
+    document.getElementById("profilePhoneNumber").value = profileData?.phone_number || "";
+    document.getElementById("profileAddress").value = profileData?.address || "";
+    document.getElementById("profilePhotoMessage").textContent = profileData ? "আগের প্রোফাইল তথ্য লোড হয়েছে।" : "এখনো প্রোফাইল তথ্য যোগ করা হয়নি।";
 
     (data.document_paths || []).forEach(path=>{
       const p = document.createElement("p");
@@ -989,6 +1077,42 @@ captions[path] = caption || "Document";
     msg.textContent = "আপলোড ব্যর্থ হয়েছে: " + err.message;
   }
               }
+ async function saveApplicantProfile(){
+   const applicant = window.currentDocumentApplicant;
+   const message = document.getElementById("profileSaveMessage");
+   const photoInput = document.getElementById("profilePhotoFile");
+   if(!applicant){ message.textContent = "আগে Find Applicant চাপুন।"; return; }
+   message.textContent = "প্রোফাইল সংরক্ষণ হচ্ছে...";
+   try{
+     await ensureDb();
+     let photoPath = null;
+     const photo = photoInput.files && photoInput.files[0];
+     if(photo){
+       if(!["image/jpeg","image/png"].includes(photo.type)) throw new Error("শুধু JPG অথবা PNG ছবি দিন।");
+       if(photo.size > 5 * 1024 * 1024) throw new Error("ছবির সাইজ 5 MB-এর কম হতে হবে।");
+       const safeId = applicant.application_id.replace(/[^a-zA-Z0-9_-]/g,"_");
+       photoPath = safeId + "/profile_" + Date.now() + "_" + photo.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+       const { error: uploadError } = await db.storage.from("applicant-documents").upload(photoPath, photo);
+       if(uploadError) throw uploadError;
+     }
+     const profilePayload = {
+       applicant_id: applicant.id,
+       date_of_birth: document.getElementById("profileDateOfBirth").value || null,
+       phone_number: document.getElementById("profilePhoneNumber").value.trim() || null,
+       address: document.getElementById("profileAddress").value.trim() || null,
+       updated_at: new Date().toISOString()
+     };
+     if(photoPath) profilePayload.profile_photo_path = photoPath;
+     const { error } = await db.from("applicant_profiles").upsert(profilePayload, { onConflict: "applicant_id" });
+     if(error) throw error;
+     photoInput.value = "";
+     message.textContent = "প্রোফাইলের তথ্য সফলভাবে সংরক্ষণ হয়েছে।";
+   }catch(error){
+     console.error(error);
+     message.textContent = "সংরক্ষণ হয়নি: " + error.message;
+   }
+ }
+
  async function loadApplicantList(){
   const box = document.getElementById("applicantList");
   const content = document.getElementById("applicantListContent");
