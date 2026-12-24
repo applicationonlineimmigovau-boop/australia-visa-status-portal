@@ -126,7 +126,7 @@ input{
 
 /* Professional Admin Login */
 
- #adminLogin {
+#adminLogin {
   display: none;
   width: calc(100% - 30px);
   max-width: 480px;
@@ -190,7 +190,7 @@ input{
   margin: 12px 0;
 }
 
- /* Australia Theme - Admin Dashboard */
+/* Australia Theme - Admin Dashboard */
 #adminPanel {
   display: none;
   width: calc(100% - 24px);
@@ -270,7 +270,7 @@ input{
 }
 
 .admin-dashboard-card h3 {
-   margin: 20px 0 8px;
+  margin: 20px 0 8px;
   color: #ffffff;
   font-size: clamp(18px, 4vw, 25px);
 }
@@ -397,6 +397,7 @@ footer{
 <button onclick="showHome()">Application Status Check</button>
 <button onclick="showHome()">About Us</button>
 <button onclick="showHome()">Help & Support</button>
+<button onclick="showAdminLogin()">🔐 Admin Panel / Login</button>
 </nav>
 
 <section id="homePage">
@@ -568,10 +569,44 @@ footer{
 const SUPABASE_URL = "https://vnngixpwhaijcsfknvsr.supabase.co";
 const SUPABASE_KEY = "sb_publishable_krrLCwAPYmW1qyxweqe9gg_LX8Vitoi";
 
-const db = window.supabase.createClient(
- SUPABASE_URL,
- SUPABASE_KEY
-);
+let db = null;
+let supabaseLoadPromise = null;
+
+// Supabase library is loaded safely; if the first CDN is unavailable,
+// try the alternate CDN instead of stopping all page JavaScript.
+async function ensureDb(){
+  if(db) return db;
+
+  if(!supabaseLoadPromise){
+    supabaseLoadPromise = new Promise((resolve, reject) => {
+      function createClientIfReady(){
+        if(!window.supabase || !window.supabase.createClient){
+          reject(new Error("Supabase library could not be loaded. Please refresh the page and try again."));
+          return;
+        }
+        try {
+          db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+          resolve(db);
+        } catch(error) {
+          reject(error);
+        }
+      }
+
+      if(window.supabase && window.supabase.createClient){
+        createClientIfReady();
+        return;
+      }
+
+      const fallbackScript = document.createElement("script");
+      fallbackScript.src = "https://unpkg.com/@supabase/supabase-js@2";
+      fallbackScript.onload = createClientIfReady;
+      fallbackScript.onerror = () => reject(new Error("Could not connect to the Supabase library. Check your internet connection."));
+      document.head.appendChild(fallbackScript);
+    });
+  }
+
+  return await supabaseLoadPromise;
+}
 
 function toggleMenu(){
  const menu=document.getElementById("menu");
@@ -614,6 +649,7 @@ document.getElementById("checkForm").addEventListener("submit",async function(e)
  button.disabled=true;
 
  try{
+  await ensureDb();
   const {data,error}=await db.rpc("check_application_status",{
    p_application_id:document.getElementById("app").value.trim(),
    p_email:document.getElementById("email").value.trim()
@@ -827,15 +863,17 @@ result.appendChild(openPdf);
 
   message.textContent = "Saving...";
 
-  const { error } = await db
-    .from("applicants")
-    .update({ applicant_letter: letter })
-    .eq("application_id", appId);
+  try {
+    await ensureDb();
+    const { error } = await db
+      .from("applicants")
+      .update({ applicant_letter: letter })
+      .eq("application_id", appId);
 
-  if(error){
-    message.textContent = "Error: " + error.message;
-  } else {
+    if(error) throw error;
     message.textContent = "চিঠি সফলভাবে সংরক্ষণ হয়েছে।";
+  } catch(error) {
+    message.textContent = "Error: " + error.message;
   }
  }
  function showDocumentManager(){
@@ -856,6 +894,7 @@ async function loadApplicantDocuments(){
   list.innerHTML = "";
 
   try{
+    await ensureDb();
     const {data,error} = await db
       .from("applicants")
     .select("application_id, document_paths, document_captions")
@@ -902,6 +941,7 @@ async function addApplicantDocuments(){
   msg.textContent = "নতুন ফাইল আপলোড হচ্ছে...";
 
   try{
+    await ensureDb();
     const paths = [...(applicant.document_paths || [])];
 const captions = {...(applicant.document_captions || {})};
     for(const file of files){
@@ -957,6 +997,7 @@ captions[path] = caption || "Document";
   content.textContent = "আবেদনকারীদের তথ্য লোড হচ্ছে...";
 
   try {
+    await ensureDb();
     const {data, error} = await db
       .from("applicants")
       .select("application_id, full_name, email, visa_type, status")
@@ -1017,6 +1058,7 @@ content.appendChild(item);
   }
 
   try {
+    await ensureDb();
     const {data: applicant, error: findError} = await db
       .from("applicants")
       .select("document_paths")
@@ -1054,49 +1096,45 @@ async function adminLoginNow(){
  const msg=document.getElementById("adminMessage");
  msg.textContent="Checking...";
 
- const email=document.getElementById("adminEmail").value.trim();
- const password=document.getElementById("adminPassword").value;
+ try {
+  await ensureDb();
+  const email=document.getElementById("adminEmail").value.trim();
+  const password=document.getElementById("adminPassword").value;
 
- const {data,error}=await db.auth.signInWithPassword({email,password});
+  const {data,error}=await db.auth.signInWithPassword({email,password});
+  if(error) throw error;
 
- if(error){
-  msg.textContent="Login failed. Check your email and password.";
-  return;
+  const {data:admin,error:adminError}=await db
+   .from("admin_users")
+   .select("user_id")
+   .eq("user_id",data.user.id)
+   .maybeSingle();
+
+  if(adminError || !admin){
+   await db.auth.signOut();
+   msg.textContent="Admin verification failed.";
+   return;
+  }
+
+  document.getElementById("adminLogin").style.display="none";
+  document.getElementById("adminPanel").style.display="block";
+ } catch(error) {
+  console.error("Admin login error:", error);
+  msg.textContent="Login failed: " + (error.message || "Please try again.");
  }
-
- const {data:admin,error:adminError}=await db
- .from("admin_users")
- .select("user_id")
- .eq("user_id",data.user.id)
- .maybeSingle();
-
- if(error){
-  msg.textContent="Login failed. Check your email and password.";
-  return;
- }
-
- const {data:admin,error:adminError}=await db
- .from("admin_users")
- .select("user_id")
- .eq("user_id",data.user.id)
- .maybeSingle();
-
- if(adminError || !admin){
-  await db.auth.signOut();
-  msg.textContent="Admin verification failed.";
-  return;
- }
-
- 
- document.getElementById("adminLogin").style.display="none";
- document.getElementById("adminPanel").style.display="block";
 }
 
 async function adminLogout(){
- await db.auth.signOut();
- showHome();
- document.getElementById("adminPassword").value="";
+ try {
+  await ensureDb();
+  await db.auth.signOut();
+  showHome();
+  document.getElementById("adminPassword").value="";
+ } catch(error) {
+  alert("Logout failed: " + error.message);
+ }
 }
+
 function showApplicantForm(){
   document.getElementById("applicantFormBox").style.display = "block";
 }
@@ -1116,6 +1154,7 @@ document.getElementById("applicantForm").addEventListener("submit", async functi
   const uploadedPaths = [];
 
   try {
+    await ensureDb();
     // প্রতিটি ফাইল যাচাই ও আপলোড
     for (const file of files) {
 
@@ -1174,7 +1213,14 @@ async function saveNewPassword(){
   return;
  }
 
- const {error}=await db.auth.updateUser({password});
+ let error;
+ try {
+  await ensureDb();
+  ({error}=await db.auth.updateUser({password}));
+ } catch(loadError) {
+  msg.textContent="Password update failed: " + loadError.message;
+  return;
+ }
 
  if(error){
   msg.textContent="Password update failed. Please try again.";
@@ -1594,6 +1640,7 @@ if (window.location.hash === "#admin-login") {
 
     if (adminPages.includes(savedPage)) {
       try {
+        await ensureDb();
         const { data, error } = await db.auth.getSession();
         const user = data?.session?.user;
 
