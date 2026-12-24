@@ -1041,17 +1041,24 @@ if (docData.documents && docData.documents.length > 0) {
   const card = document.createElement("section");
   card.className = "applicant-document-card document-layout-card";
 
-  // File heading: compact red file badge and full filename.
-  const heading = document.createElement("div");
-  heading.className = "document-file-heading";
-  const fileBadge = document.createElement("span");
-  fileBadge.className = "document-file-badge";
-  fileBadge.textContent = isPdf ? "PDF" : (isImage ? "IMG" : "FILE");
-  const fileName = document.createElement("strong");
-  fileName.className = "document-file-name";
-  fileName.textContent = name;
-  heading.append(fileBadge, fileName);
-  card.appendChild(heading);
+  // One subtle outer frame groups the description and document preview together.
+  const documentContentFrame = document.createElement("div");
+  documentContentFrame.className = "document-content-frame";
+
+  // Description is displayed first, above the document preview.
+  const descriptionCard = document.createElement("div");
+  descriptionCard.className = "applicant-document-description document-description-panel";
+  const descriptionHeading = document.createElement("div");
+  descriptionHeading.className = "document-description-heading";
+  descriptionHeading.innerHTML = '<span class="document-info-icon">i</span><strong>Description</strong>';
+  const descriptionBody = document.createElement("div");
+  descriptionBody.className = "document-description-body";
+  descriptionBody.innerHTML = sanitizeDescriptionHtml(savedCaption);
+  if (!descriptionBody.innerHTML.trim()) {
+    descriptionBody.textContent = "No description provided.";
+  }
+  descriptionCard.append(descriptionHeading, descriptionBody);
+  documentContentFrame.appendChild(descriptionCard);
 
   // Preview and charcoal attachment footer.
   const previewShell = document.createElement("div");
@@ -1090,22 +1097,8 @@ if (docData.documents && docData.documents.length > 0) {
 
   footer.append(footerBadge, shortName, downloadLink, driveLink);
   previewShell.appendChild(footer);
-  card.appendChild(previewShell);
-
-  // Description is shown below the preview, not hidden behind the filename.
-  const descriptionCard = document.createElement("div");
-  descriptionCard.className = "applicant-document-description document-description-panel";
-  const descriptionHeading = document.createElement("div");
-  descriptionHeading.className = "document-description-heading";
-  descriptionHeading.innerHTML = '<span class="document-info-icon">i</span><strong>Description</strong>';
-  const descriptionBody = document.createElement("div");
-  descriptionBody.className = "document-description-body";
-  descriptionBody.innerHTML = sanitizeDescriptionHtml(savedCaption);
-  if (!descriptionBody.innerHTML.trim()) {
-    descriptionBody.textContent = "No description provided.";
-  }
-  descriptionCard.append(descriptionHeading, descriptionBody);
-  card.appendChild(descriptionCard);
+  documentContentFrame.appendChild(previewShell);
+  card.appendChild(documentContentFrame);
 
   if (isImage) {
     const img = document.createElement("img");
@@ -1777,6 +1770,72 @@ if(window.location.hash.includes("type=recovery")){
  .document-footer-action{flex-basis:37px;width:37px;}
  .document-description-panel{padding:15px!important;}
  .document-description-heading{font-size:20px;}
+}
+
+
+/* Final applicant document layout: description first, compact preview, no filename heading */
+.document-layout-card .document-file-heading{display:none!important;}
+.document-layout-card .document-description-panel{
+  order:0!important;margin:0 0 14px!important;
+}
+.document-layout-card .document-attachment-shell{
+  order:1!important;margin:0 0 16px!important;
+}
+.document-layout-card .document-preview-frame,
+.document-layout-card .document-image-frame{
+  height:165px!important;max-height:165px!important;
+  overflow:hidden!important;cursor:zoom-in!important;
+}
+.document-layout-card .document-preview-frame.document-preview-expanded,
+.document-layout-card .document-image-frame.image-preview-expanded{
+  height:auto!important;max-height:none!important;overflow:visible!important;
+  cursor:zoom-out!important;
+}
+.document-layout-card .document-image-frame .document-image-preview{
+  height:100%;max-height:100%;object-fit:contain;object-position:center top;
+}
+.document-layout-card .document-image-frame.image-preview-expanded .document-image-preview{
+  height:auto;max-height:none;object-fit:contain;
+}
+.document-layout-card .document-attachment-footer{
+  min-height:54px!important;height:54px!important;
+  padding:7px 10px!important;gap:8px!important;
+}
+.document-layout-card .document-footer-badge{
+  width:30px!important;height:34px!important;border-radius:5px!important;
+  font-size:10px!important;flex-basis:30px!important;
+}
+.document-layout-card .document-footer-name{
+  font-size:13px!important;line-height:1.2!important;
+}
+.document-layout-card .document-footer-action{
+  flex-basis:34px!important;width:34px!important;height:36px!important;
+}
+.document-layout-card .document-footer-action svg{
+  width:23px!important;height:23px!important;
+}
+.document-layout-card .document-drive-action svg{
+  width:25px!important;height:23px!important;
+}
+
+
+/* Soft, elegant frame around the description and its document preview */
+.document-content-frame{
+  display:flex!important;flex-direction:column!important;gap:14px!important;
+  width:100%!important;box-sizing:border-box!important;
+  padding:14px!important;margin:0 0 18px!important;
+  border:1.5px solid #8aa9c5!important;border-radius:21px!important;
+  background:rgba(8,31,55,.34)!important;
+  box-shadow:0 0 0 1px rgba(170,202,230,.10),0 5px 16px rgba(0,0,0,.16)!important;
+}
+.document-content-frame .document-description-panel{
+  margin:0!important;
+}
+.document-content-frame .document-attachment-shell{
+  margin:0!important;
+}
+@media(max-width:480px){
+  .document-content-frame{padding:10px!important;gap:11px!important;border-radius:18px!important;}
 }
 
 </style>
