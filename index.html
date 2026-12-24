@@ -500,6 +500,128 @@ footer { color:#c0d0e0; }
 
 </style>
  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style id="document-preview-custom-fix">
+.document-content-frame{
+  display:flex!important;
+  flex-direction:column!important;
+}
+.document-content-frame .document-description-panel{
+  order:0!important;
+  margin:0 0 10px!important;
+}
+.document-content-frame .document-attachment-shell{
+  order:1!important;
+  width:100%!important;
+  max-width:100%!important;
+  margin:0!important;
+  border:1px solid #58616f!important;
+  border-radius:10px!important;
+  overflow:hidden!important;
+  background:#30343e!important;
+}
+.document-preview-frame,
+.document-image-frame{
+  width:100%!important;
+  height:clamp(150px, 50vw, 260px)!important;
+  min-height:clamp(150px, 50vw, 260px)!important;
+  max-height:clamp(150px, 50vw, 260px)!important;
+  display:block!important;
+  position:relative!important;
+  overflow:hidden!important;
+  padding:0!important;
+  background:#30343e!important;
+  cursor:zoom-in!important;
+}
+.document-preview-frame canvas{
+  display:block!important;
+  width:100%!important;
+  height:auto!important;
+  max-width:100%!important;
+  max-height:none!important;
+  object-fit:initial!important;
+  object-position:top!important;
+  margin:0!important;
+}
+.document-image-frame .document-image-preview{
+  display:block!important;
+  width:100%!important;
+  height:clamp(150px, 50vw, 260px)!important;
+  max-width:100%!important;
+  max-height:clamp(150px, 50vw, 260px)!important;
+  object-fit:cover!important;
+  object-position:top center!important;
+  border-radius:0!important;
+  background:#fff!important;
+}
+.document-preview-frame.document-preview-expanded,
+.document-image-frame.image-preview-expanded{
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  overflow:visible!important;
+  display:block!important;
+  padding:8px!important;
+  cursor:zoom-out!important;
+}
+.document-preview-frame.document-preview-expanded canvas{
+  width:100%!important;
+  height:auto!important;
+  max-width:100%!important;
+  max-height:none!important;
+  margin:0 auto 10px!important;
+}
+.document-image-frame.image-preview-expanded .document-image-preview,
+.document-image-frame .document-image-preview.expanded{
+  width:100%!important;
+  height:auto!important;
+  max-height:none!important;
+  object-fit:contain!important;
+  object-position:top center!important;
+}
+.document-attachment-footer{
+  min-height:48px!important;
+  height:48px!important;
+  display:flex!important;
+  align-items:center!important;
+  gap:9px!important;
+  padding:6px 9px!important;
+  background:#252831!important;
+  color:#f4f6fa!important;
+}
+.document-footer-badge{
+  width:29px!important;
+  height:32px!important;
+  flex:0 0 29px!important;
+  font-size:10px!important;
+}
+.document-footer-name{
+  flex:1 1 auto!important;
+  min-width:0!important;
+  font-size:12px!important;
+  line-height:1.2!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+  white-space:nowrap!important;
+}
+.document-footer-action{
+  flex:0 0 32px!important;
+  width:32px!important;
+  height:34px!important;
+}
+.document-footer-action svg{
+  width:21px!important;
+  height:21px!important;
+}\n
+/* Photo icon and responsive half-page preview */
+.document-footer-badge:has(svg){display:flex!important;align-items:center!important;justify-content:center!important}
+.document-footer-badge svg{width:19px!important;height:19px!important;display:block!important}
+.document-preview-frame,.document-image-frame{height:clamp(150px,50vw,260px)!important;min-height:clamp(150px,50vw,260px)!important;max-height:clamp(150px,50vw,260px)!important}
+.document-image-frame .document-image-preview{height:clamp(150px,50vw,260px)!important;max-height:clamp(150px,50vw,260px)!important;object-fit:cover!important;object-position:top center!important}
+.document-preview-frame canvas{width:100%!important;height:auto!important;max-height:none!important}
+.document-preview-frame.document-preview-expanded,.document-image-frame.image-preview-expanded{height:auto!important;min-height:0!important;max-height:none!important}
+.document-image-frame.image-preview-expanded .document-image-preview,.document-image-frame .document-image-preview.expanded{height:auto!important;max-height:none!important;object-fit:contain!important}
+
+</style>
 </head>
 
 <body>
@@ -1070,7 +1192,14 @@ if (docData.documents && docData.documents.length > 0) {
   footer.className = "document-attachment-footer";
   const footerBadge = document.createElement("span");
   footerBadge.className = "document-footer-badge";
-  footerBadge.textContent = isPdf ? "PDF" : (isImage ? "IMG" : "FILE");
+  if (isPdf) {
+    footerBadge.textContent = "PDF";
+  } else if (isImage) {
+    footerBadge.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21 19V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2ZM5 5h14v10l-4.5-4.5-3.5 3.5-2.5-2.5L5 15V5Zm3 2a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Z"/></svg>';
+    footerBadge.setAttribute("aria-label", "Photo");
+  } else {
+    footerBadge.textContent = "FILE";
+  }
   const shortName = document.createElement("span");
   shortName.className = "document-footer-name";
   shortName.textContent = name;
@@ -2027,118 +2156,3 @@ if(window.location.hash.includes("type=recovery")){
 </script>
 </body>
 </html>
-
-
-/* Final document preview layout: wide, shallow top/header crop with click-to-expand. */
-.document-content-frame{
-  display:flex!important;
-  flex-direction:column!important;
-}
-.document-content-frame .document-description-panel{
-  order:0!important;
-  margin:0 0 10px!important;
-}
-.document-content-frame .document-attachment-shell{
-  order:1!important;
-  width:100%!important;
-  max-width:100%!important;
-  margin:0!important;
-  border:1px solid #58616f!important;
-  border-radius:10px!important;
-  overflow:hidden!important;
-  background:#30343e!important;
-}
-.document-preview-frame,
-.document-image-frame{
-  width:100%!important;
-  height:112px!important;
-  min-height:112px!important;
-  max-height:112px!important;
-  display:block!important;
-  position:relative!important;
-  overflow:hidden!important;
-  padding:0!important;
-  background:#30343e!important;
-  cursor:zoom-in!important;
-}
-.document-preview-frame canvas{
-  display:block!important;
-  width:100%!important;
-  height:auto!important;
-  max-width:100%!important;
-  max-height:none!important;
-  object-fit:initial!important;
-  object-position:top!important;
-  margin:0!important;
-}
-.document-image-frame .document-image-preview{
-  display:block!important;
-  width:100%!important;
-  height:112px!important;
-  max-width:100%!important;
-  max-height:112px!important;
-  object-fit:cover!important;
-  object-position:top center!important;
-  border-radius:0!important;
-  background:#fff!important;
-}
-.document-preview-frame.document-preview-expanded,
-.document-image-frame.image-preview-expanded{
-  height:auto!important;
-  min-height:0!important;
-  max-height:none!important;
-  overflow:visible!important;
-  display:block!important;
-  padding:8px!important;
-  cursor:zoom-out!important;
-}
-.document-preview-frame.document-preview-expanded canvas{
-  width:100%!important;
-  height:auto!important;
-  max-width:100%!important;
-  max-height:none!important;
-  margin:0 auto 10px!important;
-}
-.document-image-frame.image-preview-expanded .document-image-preview,
-.document-image-frame .document-image-preview.expanded{
-  width:100%!important;
-  height:auto!important;
-  max-height:none!important;
-  object-fit:contain!important;
-  object-position:top center!important;
-}
-.document-attachment-footer{
-  min-height:48px!important;
-  height:48px!important;
-  display:flex!important;
-  align-items:center!important;
-  gap:9px!important;
-  padding:6px 9px!important;
-  background:#252831!important;
-  color:#f4f6fa!important;
-}
-.document-footer-badge{
-  width:29px!important;
-  height:32px!important;
-  flex:0 0 29px!important;
-  font-size:10px!important;
-}
-.document-footer-name{
-  flex:1 1 auto!important;
-  min-width:0!important;
-  font-size:12px!important;
-  line-height:1.2!important;
-  overflow:hidden!important;
-  text-overflow:ellipsis!important;
-  white-space:nowrap!important;
-}
-.document-footer-action{
-  flex:0 0 32px!important;
-  width:32px!important;
-  height:34px!important;
-}
-.document-footer-action svg{
-  width:21px!important;
-  height:21px!important;
-}
-
