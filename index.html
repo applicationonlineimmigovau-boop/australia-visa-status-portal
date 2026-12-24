@@ -126,7 +126,7 @@ input{
 
 /* Professional Admin Login */
 
-#adminLogin {
+ #adminLogin {
   display: none;
   width: calc(100% - 30px);
   max-width: 480px;
@@ -190,57 +190,172 @@ input{
   margin: 12px 0;
 }
 
-/* Professional Admin Panel Design */
-
+ /* Australia Theme - Admin Dashboard */
 #adminPanel {
   display: none;
   width: calc(100% - 24px);
-  max-width: 850px;
-  margin: 25px auto;
-  padding: 25px 20px;
-  background: #ffffff;
-  border-radius: 18px;
-  box-shadow: 0 10px 30px rgba(0,25,70,0.15);
-  border: 1px solid #e5eaf2;
+  max-width: 930px;
+  margin: 18px auto 28px;
+  padding: 0 0 18px;
+  overflow: hidden;
+  background: #050505;
+  color: #ffffff;
+  border: 1px solid #202020;
+  border-radius: 24px;
+  box-shadow: 0 12px 35px rgba(0,0,0,0.35);
 }
 
-#adminPanel h2 {
-  color: #09234a;
-  font-size: 27px;
-  text-align: center;
-  margin-bottom: 18px;
+.admin-dashboard-hero {
+  padding: 26px 24px 30px;
+  color: #ffffff;
+  text-align: left;
+  background: linear-gradient(145deg, #071d3b 0%, #102f5d 100%);
 }
 
-#adminPanel > p {
-  text-align: center;
-  color: #16803c;
-  background: #e9f9ef;
-  padding: 12px;
-  border-radius: 9px;
-  font-weight: bold;
+.admin-dashboard-hero h2 {
+  margin: 0 0 8px;
+  color: #ffffff;
+  font-size: clamp(23px, 5vw, 34px);
+  font-weight: 800;
+  text-align: left;
+  letter-spacing: .5px;
 }
 
-#adminPanel button.action {
+.admin-dashboard-subtitle {
+  margin: 0 0 34px;
+  color: #c9d7eb;
+  font-size: 16px;
+}
+
+.admin-dashboard-hero h1 {
+  margin: 0 0 14px;
+  color: #ffffff;
+  font-size: clamp(29px, 6vw, 42px);
+  line-height: 1.15;
+}
+
+.admin-dashboard-description {
+  margin: 0;
+  color: #d9e5f5;
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+.admin-dashboard-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  padding: 22px 20px 12px;
+}
+
+.admin-dashboard-card {
+  min-height: 190px;
+  padding: 22px 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: #242424;
+  border: 1px solid #303030;
+  border-radius: 22px;
+}
+
+.admin-dashboard-card-icon {
+  color: #1685ff;
+  font-size: 30px;
+  line-height: 1;
+}
+
+.admin-dashboard-card:nth-child(2) .admin-dashboard-card-icon {
+  color: #19a77a;
+}
+
+.admin-dashboard-card h3 {
+   margin: 20px 0 8px;
+  color: #ffffff;
+  font-size: clamp(18px, 4vw, 25px);
+}
+
+.admin-dashboard-card strong {
+  color: #ffffff;
+  font-size: clamp(27px, 6vw, 39px);
+  line-height: 1.1;
+}
+
+#adminPanel > button.action {
   display: block;
-  width: 100%;
-  padding: 15px;
-  margin: 12px 0;
-  border: none;
-  border-radius: 10px;
-  background: linear-gradient(135deg,#087bff,#0052cc);
-  color: white;
-  font-size: 15px;
-  font-weight: bold;
+  width: calc(100% - 40px);
+  min-height: 82px;
+  margin: 0 20px;
+  padding: 20px 24px;
+  border: 0;
+  border-bottom: 1px solid #242424;
+  border-radius: 0;
+  background: transparent;
+  color: #ffffff;
+  text-align: left;
+  font-size: clamp(18px, 4.5vw, 27px);
+  font-weight: 700;
   cursor: pointer;
-  box-shadow: 0 4px 12px rgba(0,80,200,0.18);
+  box-shadow: none;
 }
 
-#adminPanel button.action:last-child {
-  background: linear-gradient(135deg,#ef4444,#c81e1e);
+#adminPanel > button.action:hover {
+  background: #151515;
+  opacity: 1;
 }
 
-#adminPanel button.action:hover {
-  opacity: 0.9;
+#adminPanel > button.admin-menu-button:last-of-type {
+  border-bottom: 0;
+}
+
+#adminPanel > button.admin-back-button {
+  min-height: 54px;
+  margin: 12px 20px;
+  width: calc(100% - 40px);
+  padding: 14px 18px;
+  border: 1px solid #d4af37;
+  border-radius: 10px;
+  color: #ffffff;
+  font-size: 16px;
+  text-align: center;
+}
+
+#adminPanel h3,
+#adminPanel label {
+  color: #ffffff;
+}
+
+#adminPanel #applicantList,
+#adminPanel #documentManager,
+#adminPanel #applicantFormBox {
+  margin: 18px 20px;
+  padding: 18px;
+  border: 1px solid #343434;
+  border-radius: 14px;
+  background: #151515;
+}
+
+#adminPanel #applicantList {
+  color: #ffffff;
+  background: #151515;
+}
+
+#adminPanel #applicantList h3 {
+  color: #ffffff;
+}
+
+#adminPanel #applicantListContent p {
+  color: #ffffff;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 420px) {
+  .admin-dashboard-hero { padding: 23px 18px 26px; }
+  .admin-dashboard-cards { gap: 12px; padding: 18px 14px 10px; }
+  .admin-dashboard-card { min-height: 165px; padding: 18px 14px; }
+  #adminPanel > button.action { width: calc(100% - 28px); margin: 0 14px; min-height: 74px; padding: 17px 14px; }
+  #adminPanel > button.admin-back-button { width: calc(100% - 28px); margin: 12px 14px; }
+  #adminPanel #applicantList, #adminPanel #documentManager, #adminPanel #applicantFormBox { margin: 14px; padding: 14px; }
 }
 
 #applicantList {
@@ -333,19 +448,37 @@ footer{
 </div>
 
 <div id="adminPanel">
-<h2>Admin Panel</h2>
-<p>Admin login successful.</p>
- <button class="action" onclick="showApplicantForm()">
-  + Add Applicant
-</button>
+  <div class="admin-dashboard-hero">
+    <h2>ADMIN DASHBOARD</h2>
+    <p class="admin-dashboard-subtitle">Australia Visa Status Portal</p>
+    <h1>Welcome, Admin</h1>
+    <p class="admin-dashboard-description">Manage applicants and documents</p>
+  </div>
 
-<button class="action" onclick="showDocumentManager()">
-  Manage Applicant Documents
-</button>
+  <div class="admin-dashboard-cards">
+    <div class="admin-dashboard-card">
+      <span class="admin-dashboard-card-icon">♙</span>
+      <h3>Applicants</h3>
+      <strong>Total</strong>
+    </div>
+    <div class="admin-dashboard-card">
+      <span class="admin-dashboard-card-icon">▣</span>
+      <h3>Documents</h3>
+      <strong>Manage</strong>
+    </div>
+  </div>
 
-<button class="action" onclick="loadApplicantList()">
-  Manage Applicants / Delete
-</button>
+  <button class="action admin-menu-button" onclick="showApplicantForm()">
+    ♙ &nbsp; Add Applicant
+  </button>
+
+  <button class="action admin-menu-button" onclick="showDocumentManager()">
+    ▱ &nbsp; Manage Documents
+  </button>
+
+  <button class="action admin-menu-button" onclick="loadApplicantList()">
+    ♧ &nbsp; Applicant List
+  </button>
 
 <div id="applicantList" style="display:none; margin-top:20px;">
   <h3>Applicant List</h3>
@@ -424,7 +557,7 @@ footer{
 
   <p id="applicantMessage"></p>
 </div>
-<button class="action" onclick="adminLogout()">Logout</button>
+<button class="action admin-menu-button" onclick="adminLogout()">↪ &nbsp; Logout</button>
 </div>
 
 <footer>
@@ -937,6 +1070,17 @@ async function adminLoginNow(){
  .eq("user_id",data.user.id)
  .maybeSingle();
 
+ if(error){
+  msg.textContent="Login failed. Check your email and password.";
+  return;
+ }
+
+ const {data:admin,error:adminError}=await db
+ .from("admin_users")
+ .select("user_id")
+ .eq("user_id",data.user.id)
+ .maybeSingle();
+
  if(adminError || !admin){
   await db.auth.signOut();
   msg.textContent="Admin verification failed.";
@@ -1314,12 +1458,12 @@ if(window.location.hash.includes("type=recovery")){
   }
 
   const adminButtons = Array.from(
-    panel.querySelectorAll(":scope > button.action")
-  ).slice(0, 3);
+    panel.querySelectorAll(":scope > button.admin-menu-button")
+  );
 
   const backButton = document.createElement("button");
   backButton.type = "button";
-  backButton.className = "action";
+  backButton.className = "action admin-back-button";
   backButton.textContent = "← Back to Admin Panel";
   backButton.style.display = "none";
   backButton.onclick = function () {
