@@ -972,6 +972,23 @@ if (!response.ok) {
   throw new Error(docData.error || "Documents could not be loaded");
 }
 
+// Fetch saved captions as a fallback if the documents endpoint omits them.
+let savedDocumentCaptions = {};
+let savedDocumentPaths = [];
+try {
+  const {data: captionData} = await db
+    .from("applicants")
+    .select("document_paths, document_captions")
+    .eq("application_id", document.getElementById("app").value.trim())
+    .maybeSingle();
+  if (captionData) {
+    savedDocumentCaptions = captionData.document_captions || {};
+    savedDocumentPaths = captionData.document_paths || [];
+  }
+} catch (captionLookupError) {
+  console.warn("Saved document descriptions were not available from the fallback lookup:", captionLookupError);
+}
+
 // Applicant summary card: only application-related information.
 if (docData.applicant) {
   const profileCard = document.createElement("section");
@@ -1003,21 +1020,47 @@ if (docData.documents && docData.documents.length > 0) {
   heading.textContent = "Verified Documents";
   result.appendChild(heading);
 
-  docData.documents.forEach(doc => {
-  const name = doc.name || "Document";
+  docData.documents.forEach((doc, index) => {
+  const name = doc.name || doc.file_name || "Document";
   const ext = name.split(".").pop().toLowerCase();
+  const captionMap = {
+    ...savedDocumentCaptions,
+    ...(docData.applicant?.document_captions || {}),
+    ...(docData.document_captions || {})
+  };
+  const docPath = doc.path || doc.storage_path || doc.file_path || doc.key || savedDocumentPaths[index] || "";
+  const savedCaption =
+    doc.caption ||
+    doc.description ||
+    (docPath && captionMap[docPath]) ||
+    captionMap[name] ||
+    "";
 
   const card = document.createElement("section");
   card.className = "applicant-document-card";
-  const description = document.createElement("div");
-  description.className = "applicant-document-description";
-  description.innerHTML = sanitizeDescriptionHtml(doc.caption || "");
-  if (description.innerHTML.trim()) card.appendChild(description);
+
+  // Keep the document filename and Open action together at the top.
   const title = document.createElement("p");
   title.textContent = name;
-  title.style.cssText = "font-weight:bold;margin:0 0 10px;overflow-wrap:anywhere;";
+  title.className = "applicant-document-title";
+  title.style.cssText = "font-weight:800;margin:0 0 10px;overflow-wrap:anywhere;color:#f2f7ff;line-height:1.45;";
 
-  if (["jpg", "jpeg", "png"].includes(ext)) {
+  const openLink = document.createElement("a");
+  openLink.href = doc.url;
+  openLink.target = "_blank";
+  openLink.rel = "noopener";
+  openLink.textContent = "OPEN";
+  openLink.className = "document-open-link";
+  openLink.style.cssText = "display:block;width:100%;box-sizing:border-box;background:#e8b99a;color:#24364a;text-align:center;padding:13px 16px;margin:0 0 14px;border-radius:9px;font-weight:800;text-decoration:none;font-size:17px;";
+
+  const description = document.createElement("div");
+  description.className = "applicant-document-description";
+  description.innerHTML = sanitizeDescriptionHtml(savedCaption);
+  if (!description.innerHTML.trim()) {
+    description.textContent = "No description provided.";
+  }
+
+  if (["jpg", "jpeg", "png", "webp"].includes(ext)) {
     const img = document.createElement("img");
     img.src = doc.url;
     img.alt = name;
@@ -1026,8 +1069,12 @@ if (docData.documents && docData.documents.length > 0) {
     img.addEventListener("click", () => {
       img.classList.toggle("expanded");
     });
+
     card.appendChild(title);
+    card.appendChild(openLink);
     card.appendChild(img);
+    card.appendChild(description);
+
     const imageDownload = document.createElement("a");
     imageDownload.href = doc.url;
     imageDownload.download = name;
@@ -1036,7 +1083,7 @@ if (docData.documents && docData.documents.length > 0) {
     card.appendChild(imageDownload);
     result.appendChild(card);
 
-    } else if (ext === "pdf") {
+  } else if (ext === "pdf") {
     const preview = document.createElement("div");
     preview.className = "document-preview-compact";
     preview.title = "Tap to expand or collapse the PDF preview";
@@ -1096,24 +1143,11 @@ if (docData.documents && docData.documents.length > 0) {
     });
     renderPdfPreview().catch(error => console.error("PDF preview error:", error));
 
-    const openPdf = document.createElement("a");
-    openPdf.href = doc.url;
-    openPdf.target = "_blank";
-    openPdf.rel = "noopener";
-    openPdf.textContent = "OPEN PDF";
-    openPdf.style.cssText = "display:block;background:#C62828;color:#fff;text-align:center;padding:13px;margin-top:10px;border-radius:8px;font-weight:bold;text-decoration:none;";
-    title.style.display = "block";
-    title.style.whiteSpace = "pre-wrap";
-    title.style.overflowWrap = "anywhere";
-    title.style.padding = "12px";
-    title.style.margin = "12px 0";
-    title.style.background = "#183b60";
-    title.style.borderRadius = "8px";
-    title.style.color = "#f2f7ff";
-    title.style.lineHeight = "1.6";
     card.appendChild(title);
+    card.appendChild(openLink);
     card.appendChild(preview);
-    card.appendChild(openPdf);
+    card.appendChild(description);
+
     const pdfDownload = document.createElement("a");
     pdfDownload.href = doc.url;
     pdfDownload.download = name;
@@ -1121,14 +1155,11 @@ if (docData.documents && docData.documents.length > 0) {
     pdfDownload.className = "document-download-link";
     card.appendChild(pdfDownload);
     result.appendChild(card);
+
   } else {
-    const link = document.createElement("a");
-    link.href = doc.url;
-    link.target = "_blank";
-    link.rel = "noopener";
-    link.textContent = name;
     card.appendChild(title);
-    card.appendChild(link);
+    card.appendChild(openLink);
+    card.appendChild(description);
     result.appendChild(card);
   }
 });
@@ -1603,6 +1634,34 @@ if(window.location.hash.includes("type=recovery")){
     text-align: center;
     margin-top: 30px;
   }
+
+/* Applicant document order, visible descriptions, and soft peach Open buttons */
+.applicant-document-title{
+  display:block!important;background:#183b60!important;color:#f5f8ff!important;
+  border:1px solid #54799c!important;border-radius:10px!important;
+  padding:13px!important;margin:0 0 10px!important;font-size:16px!important;
+}
+.applicant-document-description{
+  display:block!important;visibility:visible!important;opacity:1!important;
+  background:#183b60!important;color:#f2f7ff!important;
+  border:1px solid #54799c!important;border-radius:10px!important;
+  padding:14px!important;margin:14px 0 12px!important;
+  white-space:normal;overflow-wrap:anywhere;line-height:1.7;
+  font-size:15px;
+}
+.applicant-document-description p{margin:0 0 10px;}
+.applicant-document-description h1{font-size:1.45rem;font-weight:800;line-height:1.25;margin:8px 0;}
+.applicant-document-description h2{font-size:1.25rem;font-weight:800;line-height:1.3;margin:8px 0;}
+.applicant-document-description h3{font-size:1.1rem;font-weight:800;line-height:1.35;margin:7px 0;}
+.applicant-document-description strong,.applicant-document-description b{font-weight:800;color:#fff;}
+.applicant-document-description small{font-size:.78rem;color:#c8dcf2;}
+.document-open-link{
+  display:block!important;background:#e8b99a!important;color:#24364a!important;
+  text-align:center!important;text-decoration:none!important;font-weight:800!important;
+  border-radius:9px!important;padding:13px 16px!important;margin:0 0 14px!important;
+  font-size:17px!important;
+}
+
 </style>
 
 
