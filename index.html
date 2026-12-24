@@ -470,6 +470,34 @@ footer { color:#c0d0e0; }
 .admin-back-button{display:none!important;}
 .visa-info-page{display:block!important;margin-top:28px;}
 
+
+/* Document preview and rich-description refinements */
+.applicant-document-description{
+  background:#183b60!important;color:#f2f7ff!important;
+  border:1px solid #54799c!important;border-radius:10px!important;
+  padding:13px!important;margin:0 0 13px!important;
+  line-height:1.65;overflow-wrap:anywhere;
+}
+.applicant-document-description h3{font-size:1.2rem;font-weight:800;margin:5px 0 9px;color:#fff;}
+.applicant-document-description small{font-size:.78rem;color:#c8dcf2;}
+.document-preview-compact{height:125px;overflow:hidden;position:relative;cursor:zoom-in;
+  border:1px solid #6b91b5;border-radius:10px;background:#fff;}
+.document-preview-compact canvas{display:block;width:100%;height:auto;}
+.document-preview-compact::after{content:'TAP TO EXPAND';position:absolute;right:9px;bottom:8px;
+  background:rgba(8,29,52,.88);color:#fff;padding:5px 9px;border-radius:6px;
+  font-size:11px;font-weight:700;letter-spacing:.4px;}
+.document-preview-expanded{height:auto!important;max-height:none!important;overflow:visible!important;cursor:zoom-out!important;}
+.document-preview-expanded::after{content:'TAP TO COLLAPSE';position:sticky;display:block;bottom:8px;width:max-content;margin:8px 8px 8px auto;}
+.document-image-preview{display:block;width:100%;height:125px;object-fit:cover;object-position:top center;
+  border-radius:10px;background:#fff;cursor:zoom-in;transition:height .2s ease;}
+.document-image-preview.expanded{height:auto;max-height:none;object-fit:contain;cursor:zoom-out;}
+.description-toolbar{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;}
+.description-toolbar button{background:#294d70;color:#fff;border:1px solid #6b91b5;border-radius:7px;
+  padding:8px 12px;font-weight:700;min-width:42px;}
+#documentDescription{min-height:180px;padding:14px;background:#183b60!important;color:#f2f7ff!important;
+  border:1px solid #6b91b5!important;border-radius:10px;line-height:1.6;outline:none;}
+#documentDescription:empty:before{content:attr(data-placeholder);color:#b9cce0;}
+
 </style>
  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 </head>
@@ -753,9 +781,17 @@ footer { color:#c0d0e0; }
 
   <div class="document-compose-card" id="documentComposeCard" style="display:none;">
     <label for="documentDescription">Document Description</label>
-    <textarea id="documentDescription" rows="5"
-      placeholder="Enter a document description. Press Enter to start a new line..."
-      style="width:100%;padding:14px;border:1px solid #b8c2d1;border-radius:10px;font:16px Arial;line-height:1.6;white-space:pre-wrap;resize:vertical;"></textarea>
+    <div class="description-toolbar" aria-label="Description formatting">
+      <button type="button" onclick="formatDocumentDescription('bold')"><b>B</b></button>
+      <button type="button" onclick="formatDocumentDescription('italic')"><i>I</i></button>
+      <button type="button" onclick="formatDocumentDescription('underline')"><u>U</u></button>
+      <button type="button" onclick="formatDocumentDescription('small')">A−</button>
+      <button type="button" onclick="formatDocumentDescription('large')">A+</button>
+      <button type="button" onclick="formatDocumentDescription('heading')">Heading</button>
+      <button type="button" onclick="formatDocumentDescription('normal')">Normal</button>
+    </div>
+    <div id="documentDescription" contenteditable="true" role="textbox" aria-multiline="true"
+      data-placeholder="Write the document description here..."></div>
     <label for="manageApplicantFiles">Select an Image or PDF</label>
     <input type="file" id="manageApplicantFiles" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png">
     <button class="action" type="button" onclick="addApplicantDocuments()">Save Description and Document</button>
@@ -975,30 +1011,23 @@ if (docData.documents && docData.documents.length > 0) {
   card.className = "applicant-document-card";
   const description = document.createElement("div");
   description.className = "applicant-document-description";
-  description.textContent = doc.caption || "";
-  card.appendChild(description);
+  description.innerHTML = sanitizeDescriptionHtml(doc.caption || "");
+  if (description.innerHTML.trim()) card.appendChild(description);
   const title = document.createElement("p");
   title.textContent = name;
   title.style.cssText = "font-weight:bold;margin:0 0 10px;overflow-wrap:anywhere;";
 
   if (["jpg", "jpeg", "png"].includes(ext)) {
-    const link = document.createElement("a");
-    link.href = doc.url;
-    link.target = "_blank";
-    link.rel = "noopener";
-
     const img = document.createElement("img");
     img.src = doc.url;
     img.alt = name;
-    img.style.width = "100%";
-    img.style.maxHeight = "350px";
-    img.style.objectFit = "contain";
-    img.style.borderRadius = "10px";
-    img.style.background = "#fff";
-
-    link.appendChild(img);
+    img.className = "document-image-preview";
+    img.title = "Tap to expand or collapse";
+    img.addEventListener("click", () => {
+      img.classList.toggle("expanded");
+    });
     card.appendChild(title);
-    card.appendChild(link);
+    card.appendChild(img);
     const imageDownload = document.createElement("a");
     imageDownload.href = doc.url;
     imageDownload.download = name;
@@ -1009,114 +1038,89 @@ if (docData.documents && docData.documents.length > 0) {
 
     } else if (ext === "pdf") {
     const preview = document.createElement("div");
-    preview.style.width = "100%";
-    preview.style.height = "150px";
-    preview.style.overflow = "hidden";
-    preview.style.border = "1px solid #ddd";
-    preview.style.borderRadius = "10px";
-    preview.style.background = "#fff";
-    preview.style.position = "relative";
-    preview.style.cursor = "pointer";
-
-    const canvas = document.createElement("canvas");
-    canvas.style.width = "100%";
-    canvas.style.display = "block";
-
-    preview.appendChild(canvas);
-
+    preview.className = "document-preview-compact";
+    preview.title = "Tap to expand or collapse the PDF preview";
     const loadingTask = pdfjsLib.getDocument(doc.url);
+    let pdfDocument = null;
+    let firstPageCanvas = null;
+    let expanded = false;
 
-    loadingTask.promise.then(async pdf => {
-      const page = await pdf.getPage(1);
-      const viewport = page.getViewport({ scale: 1.2 });
-
-      canvas.width = viewport.width;
-      canvas.height = viewport.height;
-
-      await page.render({
-        canvasContext: canvas.getContext("2d"),
-        viewport: viewport
-      }).promise;
-    }).catch(error => {
-      console.error("PDF preview error:", error);
-    });
-
-    const moreText = document.createElement("div");
-    moreText.textContent = "Tap here to view the PDF";
-    moreText.style.padding = "10px";
-    moreText.style.textAlign = "center";
-    moreText.style.fontWeight = "bold";
+    async function renderPdfPreview() {
+      pdfDocument = await loadingTask.promise;
+      const page = await pdfDocument.getPage(1);
+      const baseViewport = page.getViewport({ scale: 1 });
+      const targetWidth = Math.max(260, preview.clientWidth || 420);
+      const scale = Math.min(targetWidth / baseViewport.width, 0.8);
+      const viewport = page.getViewport({ scale });
+      firstPageCanvas = document.createElement("canvas");
+      firstPageCanvas.width = Math.ceil(viewport.width);
+      firstPageCanvas.height = Math.ceil(viewport.height);
+      firstPageCanvas.style.width = "100%";
+      firstPageCanvas.style.height = "auto";
+      await page.render({canvasContext:firstPageCanvas.getContext("2d"),viewport}).promise;
+      preview.appendChild(firstPageCanvas);
+    }
 
     preview.addEventListener("click", async () => {
-      preview.style.height = "auto";
-      preview.style.overflow = "visible";
-      moreText.remove();
-
-      const loadingTask = pdfjsLib.getDocument(doc.url);
-      const pdf = await loadingTask.promise;
-
-      preview.innerHTML = "";
-
-      for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
-        const page = await pdf.getPage(pageNumber);
-        const viewport = page.getViewport({ scale: 1.2 });
-        const pageCanvas = document.createElement("canvas");
-        const context = pageCanvas.getContext("2d");
-
-        pageCanvas.width = viewport.width;
-        pageCanvas.height = viewport.height;
-        pageCanvas.style.width = "100%";
-        pageCanvas.style.height = "auto";
-        pageCanvas.style.display = "block";
-        pageCanvas.style.marginBottom = "10px";
-
-        preview.appendChild(pageCanvas);
-
-        await page.render({
-          canvasContext: context,
-          viewport: viewport
-        }).promise;
+      try {
+        if (!pdfDocument) pdfDocument = await loadingTask.promise;
+        expanded = !expanded;
+        if (!expanded) {
+          preview.classList.remove("document-preview-expanded");
+          preview.classList.add("document-preview-compact");
+          preview.innerHTML = "";
+          if (firstPageCanvas) preview.appendChild(firstPageCanvas);
+          return;
+        }
+        preview.classList.remove("document-preview-compact");
+        preview.classList.add("document-preview-expanded");
+        preview.innerHTML = "";
+        for (let pageNumber = 1; pageNumber <= pdfDocument.numPages; pageNumber++) {
+          const page = await pdfDocument.getPage(pageNumber);
+          const baseViewport = page.getViewport({scale:1});
+          const scale = Math.min((preview.clientWidth || 420) / baseViewport.width, 1.5);
+          const viewport = page.getViewport({scale});
+          const pageCanvas = document.createElement("canvas");
+          pageCanvas.width = Math.ceil(viewport.width);
+          pageCanvas.height = Math.ceil(viewport.height);
+          pageCanvas.style.width = "100%";
+          pageCanvas.style.height = "auto";
+          pageCanvas.style.display = "block";
+          pageCanvas.style.marginBottom = "10px";
+          preview.appendChild(pageCanvas);
+          await page.render({canvasContext:pageCanvas.getContext("2d"),viewport}).promise;
+        }
+      } catch (error) {
+        console.error("PDF preview error:", error);
       }
     });
+    renderPdfPreview().catch(error => console.error("PDF preview error:", error));
 
-    preview.appendChild(moreText);
-   const openPdf = document.createElement("a");
-openPdf.href = doc.url;
-openPdf.target = "_blank";
-openPdf.rel = "noopener";
-openPdf.textContent = "↗ OPEN PDF";
-
-openPdf.style.display = "block";
-openPdf.style.background = "#C62828";
-openPdf.style.color = "#FFFFFF";
-openPdf.style.textAlign = "center";
-openPdf.style.padding = "13px";
-openPdf.style.marginTop = "10px";
-openPdf.style.borderRadius = "8px";
-openPdf.style.fontWeight = "bold";
-openPdf.style.textDecoration = "none";
-
-title.style.display = "block";
-title.style.whiteSpace = "pre-wrap";
-title.style.overflowWrap = "anywhere";
-title.style.padding = "12px";
-title.style.margin = "12px 0";
-title.style.background = "#FFFFFF";
-title.style.borderRadius = "8px";
-title.style.color = "#222222";
-title.style.lineHeight = "1.6";
-
-card.appendChild(title);
-card.appendChild(preview);
-openPdf.textContent = "OPEN PDF";
-card.appendChild(openPdf);
-const pdfDownload = document.createElement("a");
-pdfDownload.href = doc.url;
-pdfDownload.download = name;
-pdfDownload.textContent = "↓ Download";
-pdfDownload.className = "document-download-link";
-card.appendChild(pdfDownload);
-result.appendChild(card);
+    const openPdf = document.createElement("a");
+    openPdf.href = doc.url;
+    openPdf.target = "_blank";
+    openPdf.rel = "noopener";
+    openPdf.textContent = "OPEN PDF";
+    openPdf.style.cssText = "display:block;background:#C62828;color:#fff;text-align:center;padding:13px;margin-top:10px;border-radius:8px;font-weight:bold;text-decoration:none;";
+    title.style.display = "block";
+    title.style.whiteSpace = "pre-wrap";
+    title.style.overflowWrap = "anywhere";
+    title.style.padding = "12px";
+    title.style.margin = "12px 0";
+    title.style.background = "#183b60";
+    title.style.borderRadius = "8px";
+    title.style.color = "#f2f7ff";
+    title.style.lineHeight = "1.6";
+    card.appendChild(title);
+    card.appendChild(preview);
+    card.appendChild(openPdf);
+    const pdfDownload = document.createElement("a");
+    pdfDownload.href = doc.url;
+    pdfDownload.download = name;
+    pdfDownload.textContent = "↓ Download";
+    pdfDownload.className = "document-download-link";
+    card.appendChild(pdfDownload);
+    result.appendChild(card);
   } else {
     const link = document.createElement("a");
     link.href = doc.url;
@@ -1239,12 +1243,53 @@ async function loadApplicantDocuments(){
   }
 }
 
+function formatDocumentDescription(action){
+  const editor = document.getElementById("documentDescription");
+  editor.focus();
+  if(action === "small") document.execCommand("fontSize", false, "2");
+  else if(action === "large") document.execCommand("fontSize", false, "5");
+  else if(action === "heading") document.execCommand("formatBlock", false, "h3");
+  else if(action === "normal") document.execCommand("formatBlock", false, "p");
+  else document.execCommand(action, false, null);
+}
+
+function sanitizeDescriptionHtml(value){
+  const parser = new DOMParser();
+  const parsed = parser.parseFromString(String(value), "text/html");
+  const allowed = new Set(["B","STRONG","I","EM","U","BR","P","DIV","SMALL","H3","H4","SPAN","FONT"]);
+  function clean(node){
+    [...node.childNodes].forEach(child => {
+      if(child.nodeType === Node.ELEMENT_NODE){
+        if(!allowed.has(child.tagName)){
+          child.replaceWith(...child.childNodes);
+          return;
+        }
+        [...child.attributes].forEach(attr => {
+          if(attr.name !== "style" && attr.name !== "size") child.removeAttribute(attr.name);
+        });
+        if(child.hasAttribute("style")){
+          const safeStyles = [];
+          for(const part of child.getAttribute("style").split(";")){
+            const [key,...rest] = part.split(":");
+            const val = rest.join(":").trim();
+            if(["font-size","font-weight","font-style","text-decoration","color"].includes((key||"").trim().toLowerCase()) && /^[#(),.%\w -]+$/.test(val)) safeStyles.push(key.trim()+":"+val);
+          }
+          if(safeStyles.length) child.setAttribute("style",safeStyles.join(";")); else child.removeAttribute("style");
+        }
+        clean(child);
+      } else if(child.nodeType !== Node.TEXT_NODE){ child.remove(); }
+    });
+  }
+  clean(parsed.body);
+  return parsed.body.innerHTML;
+}
+
 async function addApplicantDocuments(){
   const applicant = window.currentDocumentApplicant;
   const msg = document.getElementById("manageDocumentMessage");
   const fileInput = document.getElementById("manageApplicantFiles");
   const file = fileInput.files[0];
-  const description = document.getElementById("documentDescription").value;
+  const description = sanitizeDescriptionHtml(document.getElementById("documentDescription").innerHTML);
 
   if(!applicant){ msg.textContent = "Please find the applicant first."; return; }
   if(!file){ msg.textContent = "Please select a PDF or image first."; return; }
@@ -1270,7 +1315,7 @@ async function addApplicantDocuments(){
     applicant.document_paths = paths;
     applicant.document_captions = captions;
     fileInput.value = "";
-    document.getElementById("documentDescription").value = "";
+    document.getElementById("documentDescription").innerHTML = "";
     msg.textContent = "Description and document saved successfully.";
     await loadApplicantDocuments();
   }catch(err){
