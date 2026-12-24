@@ -1048,16 +1048,14 @@ if (docData.documents && docData.documents.length > 0) {
   // Description is displayed first, above the document preview.
   const descriptionCard = document.createElement("div");
   descriptionCard.className = "applicant-document-description document-description-panel";
-  const descriptionHeading = document.createElement("div");
-  descriptionHeading.className = "document-description-heading";
-  descriptionHeading.innerHTML = '<span class="document-info-icon">i</span><strong>Description</strong>';
   const descriptionBody = document.createElement("div");
   descriptionBody.className = "document-description-body";
   descriptionBody.innerHTML = sanitizeDescriptionHtml(savedCaption);
+  // Keep the description area, but do not show a preset heading, icon, or empty placeholder.
   if (!descriptionBody.innerHTML.trim()) {
-    descriptionBody.textContent = "No description provided.";
+    descriptionBody.textContent = "";
   }
-  descriptionCard.append(descriptionHeading, descriptionBody);
+  descriptionCard.appendChild(descriptionBody);
   documentContentFrame.appendChild(descriptionCard);
 
   // Preview and charcoal attachment footer.
@@ -1837,6 +1835,72 @@ if(window.location.hash.includes("type=recovery")){
 @media(max-width:480px){
   .document-content-frame{padding:10px!important;gap:11px!important;border-radius:18px!important;}
 }
+
+
+/* Applicant-facing compact document preview: no preset Description label */
+.document-description-panel{
+  padding:14px 16px!important;
+  min-height:0!important;
+  background:#061f3d!important;
+  border:1.5px solid #28618d!important;
+  border-radius:17px!important;
+}
+.document-description-heading,.document-info-icon{display:none!important;}
+.document-description-body:empty{display:none!important;}
+.document-description-body{
+  color:#f3f7ff!important;line-height:1.65!important;
+  font-size:16px!important;white-space:normal!important;
+}
+.document-attachment-shell{
+  width:100%!important;max-width:100%!important;
+  border-radius:17px!important;overflow:hidden!important;
+}
+.document-preview-frame,.document-image-frame{
+  width:100%!important;height:145px!important;max-height:145px!important;
+  min-height:145px!important;overflow:hidden!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  padding:7px!important;background:#30343e!important;
+  cursor:zoom-in!important;
+}
+.document-image-frame .document-image-preview{
+  display:block!important;width:100%!important;height:100%!important;
+  max-width:100%!important;max-height:100%!important;
+  object-fit:contain!important;object-position:center!important;
+  background:transparent!important;
+}
+.document-preview-frame canvas{
+  display:block!important;width:auto!important;height:100%!important;
+  max-width:100%!important;max-height:100%!important;
+  object-fit:contain!important;margin:0 auto!important;
+}
+.document-preview-frame.document-preview-expanded,
+.document-image-frame.image-preview-expanded{
+  height:auto!important;max-height:none!important;min-height:0!important;
+  overflow:visible!important;display:block!important;cursor:zoom-out!important;
+  padding:8px!important;
+}
+.document-preview-frame.document-preview-expanded canvas{
+  width:100%!important;height:auto!important;max-height:none!important;
+  max-width:100%!important;margin:0 auto 10px!important;
+}
+.document-image-frame.image-preview-expanded .document-image-preview{
+  width:100%!important;height:auto!important;max-height:none!important;
+  object-fit:contain!important;
+}
+.document-attachment-footer{
+  min-height:58px!important;height:58px!important;
+  padding:7px 10px!important;gap:8px!important;
+}
+.document-footer-badge{
+  width:32px!important;height:36px!important;flex:0 0 32px!important;
+  font-size:10px!important;border-radius:6px!important;
+}
+.document-footer-name{font-size:13px!important;min-width:0!important;}
+.document-footer-action{
+  flex:0 0 34px!important;width:34px!important;height:38px!important;
+}
+.document-footer-action svg{width:23px!important;height:23px!important;}
+.document-drive-action{padding-left:7px!important;}
 
 </style>
 
