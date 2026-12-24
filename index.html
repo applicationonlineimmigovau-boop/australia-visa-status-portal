@@ -446,6 +446,30 @@ input:focus, select:focus, textarea:focus {
 #result h3 { color:#b9dcff; }
 footer { color:#c0d0e0; }
 
+
+/* Accessible labels and larger admin document controls; existing colors are preserved. */
+.status-field-label{
+  display:block!important;color:#f4f8ff!important;font-size:20px!important;
+  font-weight:700!important;text-shadow:none!important;margin:0 0 10px!important;
+  letter-spacing:.2px;
+}
+#checkForm input{min-height:62px;font-size:18px;padding:16px 18px!important;}
+#documentManager > button.action,
+#documentComposeCard > button.action{
+  display:block;width:100%;min-height:58px;padding:16px 22px!important;
+  margin:18px 0 12px;border-radius:12px;font-size:18px!important;
+  font-weight:700;letter-spacing:.2px;white-space:normal;line-height:1.35;
+  box-shadow:0 5px 14px rgba(0,0,0,.22);
+}
+#documentComposeCard{padding:22px!important;border-radius:18px!important;}
+#documentComposeCard label{display:block;font-size:18px;font-weight:700;margin:18px 0 10px;color:#f2f7ff;}
+#documentDescription{min-height:180px!important;font-size:17px!important;padding:16px!important;}
+#manageApplicationId{min-height:60px;font-size:18px;padding:15px!important;}
+#manageApplicantFiles{min-height:64px;padding:16px!important;font-size:16px;}
+#manageDocumentMessage{font-size:16px;line-height:1.5;font-weight:600;}
+.admin-back-button{display:none!important;}
+.visa-info-page{display:block!important;margin-top:28px;}
+
 </style>
  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 </head>
@@ -461,7 +485,6 @@ footer { color:#c0d0e0; }
 <button onclick="showHome()">Application Status Check</button>
 <button onclick="showHome()">About Us</button>
 <button onclick="showHome()">Help & Support</button>
-<button onclick="showAdminLogin()">🔐 Admin Panel / Login</button>
 </nav>
 
 <section id="homePage">
@@ -474,12 +497,12 @@ footer { color:#c0d0e0; }
 <div class="panel">
 
 <form id="checkForm">
- <label for="app" style="color: #17243b; font-size: 24px; font-weight: bold; text-shadow: 2px 2px 4px black; display: block; margin-bottom: 10px;">
+ <label for="app" class="status-field-label">
   Application ID
 </label>
 <input id="app" required placeholder="Enter Application ID">
 
- <label for="email" style="color: #17243b; font-size: 24px; font-weight: bold; text-shadow: 2px 2px 4px black; display: block; margin-bottom: 10px;">
+ <label for="email" class="status-field-label">
  Email Address
 </label>
 <input id="email" type="email" required placeholder="Enter registered email">
@@ -497,6 +520,168 @@ footer { color:#c0d0e0; }
 </div>
 </div>
 </main>
+
+<section class="visa-info-page">
+
+  <div class="info-content">
+
+    <div class="official-notice">
+      <b>Important:</b>
+      This is an independent private portal, not an official
+      Australian Government website and is not affiliated with
+      the Department of Home Affairs.
+    </div>
+
+    <h1>Check conditions online (VEVO)</h1>
+
+    <p>
+      Visa Entitlement Verification Online (VEVO) allows visa
+      holders, employers, education providers and other
+      organisations to check visa conditions.
+    </p>
+
+    <p>
+      VEVO can only provide current visa information about visa
+      holders whose details are available in our systems. You may
+      not have a searchable record if you migrated to Australia
+      before 1990 and have not travelled out of Australia. If this
+      applies to you, you may need to request an electronic record
+      of your permanent visa.
+    </p>
+
+    <p>
+      Some people may have an ImmiCard issued by us. You can
+      check your eligibility for an ImmiCard. Government agencies
+      can then use the ImmiCard to check a visa holder’s
+      commencement of identity in Australia.
+    </p>
+
+    <p>
+      Australian citizens have unlimited work and study rights in
+      Australia. You cannot use VEVO to confirm Australian
+      citizenship. You can provide a copy of your Australian
+      citizenship certificate or your Australian passport as proof
+      of your Australian citizenship.
+    </p>
+
+    <h2>Workplace rights of visa holders</h2>
+
+    <p>
+      Everyone working in Australia has basic rights and
+      protections in the workplace, including minimum pay and
+      conditions. Learn more about
+      <a href="https://www.fairwork.gov.au/">
+        Migrant worker protections
+      </a>.
+    </p>
+
+    <h2>Visa holders</h2>
+
+    <p>
+      You can use VEVO to check your visa details and conditions.
+      Use VEVO to send proof of your visa conditions to others,
+      for example, employers, landlords or the government of a
+      country you would like to visit.
+    </p>
+
+    <p>
+      Learn how to use VEVO.
+    </p>
+
+    <h2>Organisations</h2>
+
+    <p>
+      Registered organisations can check someone's visa details.
+    </p>
+
+    <p>
+      Register for an ImmiAccount and then use VEVO to see the
+      visa conditions of visa holders who have given you
+      permission.
+    </p>
+
+    <p>
+      Learn how to use VEVO for organisations.
+    </p>
+
+    <div class="footer">
+
+      <p>
+        <b>Important:</b>
+        This is an independent private portal, not an official
+        Australian Government website and is not affiliated with
+        the Department of Home Affairs.
+      </p>
+
+      <div class="footer-title">
+        Independent Visa Information Portal
+      </div>
+
+      <p>
+        This portal provides general visa information.
+        For official visa information and visa condition checks,
+        visit the Australian Government Department of Home Affairs.
+      </p>
+
+      <p>
+        Home Affairs Portfolio
+      </p>
+
+      <p>
+        Travel and Crossing the Border
+      </p>
+
+      <p>
+        Import, Export and Buying Online
+      </p>
+
+      <p>
+        National Security
+      </p>
+
+      <p>
+        Emergency Management
+      </p>
+
+      <p>
+        Cyber Security
+      </p>
+
+      <p>
+        Multicultural Affairs
+      </p>
+     
+<div style="margin-top:30px; padding-top:20px; border-top:1px solid rgba(255,255,255,0.25); text-align:center;">
+
+  <p style="font-size:14px; color:#cbd5e1;">
+    Administrator Access
+  </p>
+
+  <button
+    onclick="showAdminLogin()"
+    style="
+      background:#ffffff;
+      color:#071c35;
+      padding:12px 25px;
+      border:1px solid #ffffff;
+      border-radius:8px;
+      font-size:15px;
+      font-weight:bold;
+      cursor:pointer;
+    ">
+    🔐 Admin Panel Login
+  </button>
+
+  <p style="font-size:12px; color:#cbd5e1; margin-top:12px;">
+    Authorized Personnel Only
+  </p>
+
+</div>
+
+    </div>
+  </div>
+</section>
+
 </section>
 
 <div id="adminLogin">
@@ -509,7 +694,7 @@ footer { color:#c0d0e0; }
 <button class="action" onclick="adminLoginNow()">LOGIN</button>
 
 <p id="adminMessage"></p>
-<button class="action" onclick="showHome()">Back to Home</button>
+
 </div>
 
 <div id="adminPanel">
@@ -544,10 +729,6 @@ footer { color:#c0d0e0; }
   <button class="action admin-menu-button" onclick="loadApplicantList()">
     ♧ &nbsp; Applicant List
   </button>
-  <button class="action admin-back-button" id="adminBackToDashboard" onclick="showAdminDashboard()" style="display:none;">
-    ← Back to Admin Dashboard
-  </button>
-
 <div id="applicantList" style="display:none; margin-top:20px;">
   <h3>Applicant List</h3>
   <div id="applicantListContent"></div>
@@ -571,46 +752,46 @@ footer { color:#c0d0e0; }
   <div id="currentApplicantDocuments"></div>
 
   <div class="document-compose-card" id="documentComposeCard" style="display:none;">
-    <label for="documentDescription">ডকুমেন্টের বিবরণ লিখুন</label>
+    <label for="documentDescription">Document Description</label>
     <textarea id="documentDescription" rows="5"
-      placeholder="এখানে বিবরণ লিখুন। Enter চাপলে নতুন লাইন হবে..."
+      placeholder="Enter a document description. Press Enter to start a new line..."
       style="width:100%;padding:14px;border:1px solid #b8c2d1;border-radius:10px;font:16px Arial;line-height:1.6;white-space:pre-wrap;resize:vertical;"></textarea>
-    <label for="manageApplicantFiles">ছবি অথবা PDF নির্বাচন করুন</label>
+    <label for="manageApplicantFiles">Select an Image or PDF</label>
     <input type="file" id="manageApplicantFiles" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png">
-    <button class="action" type="button" onclick="addApplicantDocuments()">বিবরণ ও ডকুমেন্ট সংরক্ষণ করুন</button>
+    <button class="action" type="button" onclick="addApplicantDocuments()">Save Description and Document</button>
   </div>
 
 
 </div>
  
 <div id="applicantFormBox" style="display:none;">
-  <h3>আবেদনকারীর তথ্য যোগ করুন</h3>
+  <h3>Add Applicant Information</h3>
 
 <form id="applicantForm">
-  <label>আবেদনকারীর নাম</label>
+  <label>Applicant Name</label>
   <input type="text" id="applicantName" required>
 
-  <label>আবেদনকারীর ইমেইল</label>
+  <label>Applicant Email</label>
   <input type="email" id="applicantEmail" required>
 
-  <label>পাসপোর্ট নম্বর</label>
+  <label>Passport Number</label>
   <input type="text" id="passportNumber" required>
-    <label>আবেদন নম্বর</label>
+    <label>Application ID</label>
     <input type="text" id="applicationNumber" required>
 
-    <label>ভিসার ধরন</label>
+    <label>Visa Type</label>
     <input type="text" id="visaType" required>
 
-    <label>ভিসা স্ট্যাটাস</label>
+    <label>Visa Status</label>
     <select id="visaStatus" required>
-      <option value="">স্ট্যাটাস নির্বাচন করুন</option>
+      <option value="">Select Status</option>
       <option value="Received">Received</option>
       <option value="Processing">Processing</option>
       <option value="Approved">Approved</option>
       <option value="Refused">Refused</option>
     </select>
     <button class="action" type="submit">
-      তথ্য সংরক্ষণ করুন
+      Save Information
     </button>
   </form>
 
@@ -861,7 +1042,7 @@ if (docData.documents && docData.documents.length > 0) {
     });
 
     const moreText = document.createElement("div");
-    moreText.textContent = "PDF দেখতে এখানে ট্যাপ করুন";
+    moreText.textContent = "Tap here to view the PDF";
     moreText.style.padding = "10px";
     moreText.style.textAlign = "center";
     moreText.style.fontWeight = "bold";
@@ -927,7 +1108,7 @@ title.style.lineHeight = "1.6";
 
 card.appendChild(title);
 card.appendChild(preview);
-openPdf.textContent = "PDF খুলুন";
+openPdf.textContent = "OPEN PDF";
 card.appendChild(openPdf);
 const pdfDownload = document.createElement("a");
 pdfDownload.href = doc.url;
@@ -963,7 +1144,7 @@ result.appendChild(card);
   const message = document.getElementById("letterMessage");
 
   if(!appId || !letter){
-    message.textContent = "Application ID এবং Letter লিখুন।";
+    message.textContent = "Enter the Application ID and letter.";
     return;
   }
 
@@ -977,7 +1158,7 @@ result.appendChild(card);
       .eq("application_id", appId);
 
     if(error) throw error;
-    message.textContent = "চিঠি সফলভাবে সংরক্ষণ হয়েছে।";
+    message.textContent = "Letter saved successfully.";
   } catch(error) {
     message.textContent = "Error: " + error.message;
   }
@@ -1016,11 +1197,11 @@ async function loadApplicantDocuments(){
   const list = document.getElementById("currentApplicantDocuments");
 
   if(!id){
-    msg.textContent = "Application ID লিখুন।";
+    msg.textContent = "Enter the Application ID.";
     return;
   }
 
-  msg.textContent = "খোঁজা হচ্ছে...";
+  msg.textContent = "Searching...";
   list.innerHTML = "";
   document.getElementById("documentComposeCard").style.display = "none";
   window.currentDocumentApplicant = null;
@@ -1036,12 +1217,12 @@ async function loadApplicantDocuments(){
     if(error) throw error;
 
     if(!data){
-      msg.textContent = "আবেদনকারী পাওয়া যায়নি।";
+      msg.textContent = "Applicant not found.";
       return;
     }
 
     window.currentDocumentApplicant = data;
-    msg.textContent = "আবেদনকারী পাওয়া গেছে।";
+    msg.textContent = "Applicant found.";
 
     // Reveal the upload editor only after a matching applicant is found.
     document.getElementById("documentComposeCard").style.display = "block";
@@ -1054,7 +1235,7 @@ async function loadApplicantDocuments(){
 
   }catch(err){
     console.error(err);
-    msg.textContent = "তথ্য লোড হয়নি: " + err.message;
+    msg.textContent = "Could not load information: " + err.message;
   }
 }
 
@@ -1065,14 +1246,14 @@ async function addApplicantDocuments(){
   const file = fileInput.files[0];
   const description = document.getElementById("documentDescription").value;
 
-  if(!applicant){ msg.textContent = "আগে Find Applicant চাপুন।"; return; }
-  if(!file){ msg.textContent = "আগে একটি PDF অথবা ছবি নির্বাচন করুন।"; return; }
-  if(file.size > 10 * 1024 * 1024){ msg.textContent = "ফাইল 10 MB-এর মধ্যে হতে হবে।"; return; }
+  if(!applicant){ msg.textContent = "Please find the applicant first."; return; }
+  if(!file){ msg.textContent = "Please select a PDF or image first."; return; }
+  if(file.size > 10 * 1024 * 1024){ msg.textContent = "The file must be 10 MB or smaller."; return; }
   if(!["application/pdf","image/jpeg","image/png"].includes(file.type)){
-    msg.textContent = "শুধু PDF, JPG ও PNG ফাইল দিন।"; return;
+    msg.textContent = "Only PDF, JPG, and PNG files are allowed."; return;
   }
 
-  msg.textContent = "ডকুমেন্ট সংরক্ষণ হচ্ছে...";
+  msg.textContent = "Saving document...";
   try{
     await ensureDb();
     const paths = [...(applicant.document_paths || [])];
@@ -1090,11 +1271,11 @@ async function addApplicantDocuments(){
     applicant.document_captions = captions;
     fileInput.value = "";
     document.getElementById("documentDescription").value = "";
-    msg.textContent = "বিবরণ ও ডকুমেন্ট সফলভাবে সংরক্ষণ হয়েছে।";
+    msg.textContent = "Description and document saved successfully.";
     await loadApplicantDocuments();
   }catch(err){
     console.error(err);
-    msg.textContent = "আপলোড ব্যর্থ হয়েছে: " + err.message;
+    msg.textContent = "Upload failed: " + err.message;
   }
 }
 
@@ -1103,7 +1284,7 @@ async function addApplicantDocuments(){
   const content = document.getElementById("applicantListContent");
 
   showAdminSection("applicantList");
-  content.textContent = "আবেদনকারীদের তথ্য লোড হচ্ছে...";
+  content.textContent = "Loading applicants...";
 
   try {
     await ensureDb();
@@ -1117,7 +1298,7 @@ async function addApplicantDocuments(){
     content.innerHTML = "";
 
     if(!data || data.length === 0){
-      content.textContent = "কোনো আবেদনকারী পাওয়া যায়নি।";
+      content.textContent = "No applicants found.";
       return;
     }
 
@@ -1130,9 +1311,9 @@ async function addApplicantDocuments(){
 
       const info = document.createElement("p");
       info.textContent =
-        "নাম: " + applicant.full_name +
+        "Name: " + applicant.full_name +
         " | Application ID: " + applicant.application_id +
-        " | ইমেইল: " + applicant.email +
+        " | Email: " + applicant.email +
         " | Visa: " + applicant.visa_type +
         " | Status: " + applicant.status;
 
@@ -1156,13 +1337,13 @@ content.appendChild(item);
     });
 
   } catch(err) {
-    content.textContent = "তথ্য লোড হয়নি: " + err.message;
+    content.textContent = "Could not load information: " + err.message;
   }
  }
 
   async function deleteApplicant(applicationId){
 
-  if(!confirm("আপনি কি এই আবেদনকারী এবং তার সব ডকুমেন্ট স্থায়ীভাবে মুছে ফেলতে চান?")){
+  if(!confirm("Permanently delete this applicant and all of their documents?")){
     return;
   }
 
@@ -1193,11 +1374,11 @@ content.appendChild(item);
 
     if(deleteError) throw deleteError;
 
-    alert("আবেদনকারী এবং তার ডকুমেন্ট মুছে ফেলা হয়েছে।");
+    alert("Applicant and documents deleted successfully.");
     loadApplicantList();
 
   } catch(err) {
-    alert("মুছে ফেলা যায়নি: " + err.message);
+    alert("Could not delete: " + err.message);
   }
  }
   
@@ -1256,12 +1437,12 @@ document.getElementById("applicantForm").addEventListener("submit", async functi
   const button = this.querySelector('button[type="submit"]');
 
   const applicationId = document.getElementById("applicationNumber").value.trim();
-  msg.textContent = "আবেদনকারীর তথ্য সংরক্ষণ হচ্ছে...";
+  msg.textContent = "Saving applicant information...";
   button.disabled = true;
 
   try {
     await ensureDb();
-    // আবেদনকারীর তথ্য ও ফাইলের পথ সংরক্ষণ
+    // Save applicant information and document paths
     const { error } = await db.from("applicants").insert({
       full_name: document.getElementById("applicantName").value.trim(),
       email: document.getElementById("applicantEmail").value.trim(),
@@ -1274,12 +1455,12 @@ document.getElementById("applicantForm").addEventListener("submit", async functi
 
     if (error) throw error;
 
-    msg.textContent = "আবেদনকারীর তথ্য সংরক্ষণ হয়েছে।";
+    msg.textContent = "Applicant information saved successfully.";
     this.reset();
 
   } catch (err) {
     console.error(err);
-    msg.textContent = "সংরক্ষণ ব্যর্থ হয়েছে: " + err.message;
+    msg.textContent = "Save failed: " + err.message;
   } finally {
     button.disabled = false;
   }
@@ -1379,391 +1560,126 @@ if(window.location.hash.includes("type=recovery")){
   }
 </style>
 
-<section class="visa-info-page">
 
-  <div class="info-content">
-
-    <div class="official-notice">
-      <b>Important:</b>
-      This is an independent private portal, not an official
-      Australian Government website and is not affiliated with
-      the Department of Home Affairs.
-    </div>
-
-    <h1>Check conditions online (VEVO)</h1>
-
-    <p>
-      Visa Entitlement Verification Online (VEVO) allows visa
-      holders, employers, education providers and other
-      organisations to check visa conditions.
-    </p>
-
-    <p>
-      VEVO can only provide current visa information about visa
-      holders whose details are available in our systems. You may
-      not have a searchable record if you migrated to Australia
-      before 1990 and have not travelled out of Australia. If this
-      applies to you, you may need to request an electronic record
-      of your permanent visa.
-    </p>
-
-    <p>
-      Some people may have an ImmiCard issued by us. You can
-      check your eligibility for an ImmiCard. Government agencies
-      can then use the ImmiCard to check a visa holder’s
-      commencement of identity in Australia.
-    </p>
-
-    <p>
-      Australian citizens have unlimited work and study rights in
-      Australia. You cannot use VEVO to confirm Australian
-      citizenship. You can provide a copy of your Australian
-      citizenship certificate or your Australian passport as proof
-      of your Australian citizenship.
-    </p>
-
-    <h2>Workplace rights of visa holders</h2>
-
-    <p>
-      Everyone working in Australia has basic rights and
-      protections in the workplace, including minimum pay and
-      conditions. Learn more about
-      <a href="https://www.fairwork.gov.au/">
-        Migrant worker protections
-      </a>.
-    </p>
-
-    <h2>Visa holders</h2>
-
-    <p>
-      You can use VEVO to check your visa details and conditions.
-      Use VEVO to send proof of your visa conditions to others,
-      for example, employers, landlords or the government of a
-      country you would like to visit.
-    </p>
-
-    <p>
-      Learn how to use VEVO.
-    </p>
-
-    <h2>Organisations</h2>
-
-    <p>
-      Registered organisations can check someone's visa details.
-    </p>
-
-    <p>
-      Register for an ImmiAccount and then use VEVO to see the
-      visa conditions of visa holders who have given you
-      permission.
-    </p>
-
-    <p>
-      Learn how to use VEVO for organisations.
-    </p>
-
-    <div class="footer">
-
-      <p>
-        <b>Important:</b>
-        This is an independent private portal, not an official
-        Australian Government website and is not affiliated with
-        the Department of Home Affairs.
-      </p>
-
-      <div class="footer-title">
-        Independent Visa Information Portal
-      </div>
-
-      <p>
-        This portal provides general visa information.
-        For official visa information and visa condition checks,
-        visit the Australian Government Department of Home Affairs.
-      </p>
-
-      <p>
-        Home Affairs Portfolio
-      </p>
-
-      <p>
-        Travel and Crossing the Border
-      </p>
-
-      <p>
-        Import, Export and Buying Online
-      </p>
-
-      <p>
-        National Security
-      </p>
-
-      <p>
-        Emergency Management
-      </p>
-
-      <p>
-        Cyber Security
-      </p>
-
-      <p>
-        Multicultural Affairs
-      </p>
-     
-<div style="margin-top:30px; padding-top:20px; border-top:1px solid rgba(255,255,255,0.25); text-align:center;">
-
-  <p style="font-size:14px; color:#cbd5e1;">
-    Administrator Access
-  </p>
-
-  <button
-    onclick="showAdminLogin()"
-    style="
-      background:#ffffff;
-      color:#071c35;
-      padding:12px 25px;
-      border:1px solid #ffffff;
-      border-radius:8px;
-      font-size:15px;
-      font-weight:bold;
-      cursor:pointer;
-    ">
-    🔐 Admin Panel Login
-  </button>
-
-  <p style="font-size:12px; color:#cbd5e1; margin-top:12px;">
-    Authorized Personnel Only
-  </p>
-
-</div>
-
-    </div>
-  </div>
-</section>
  <script>
   
-// CENTRAL PAGE NAVIGATION AND MEMORY SYSTEM
-(function () {
+// Browser-history navigation: the device/browser Back button is the only back control.
+(function(){
   const KEY = "australiaPortalLastPage";
-
   const home = document.getElementById("homePage");
   const login = document.getElementById("adminLogin");
   const panel = document.getElementById("adminPanel");
-  const vevo = document.querySelector(".visa-info-page");
+  const formBox = document.getElementById("applicantFormBox");
+  const docsBox = document.getElementById("documentManager");
+  const listBox = document.getElementById("applicantList");
   const menu = document.getElementById("menu");
+  let current = "home";
+  let restoring = false;
 
-  const addPage = document.getElementById("applicantFormBox");
-  const docsPage = document.getElementById("documentManager");
-  const listPage = document.getElementById("applicantList");
-
-  if (!home || !login || !panel || !vevo ||
-      !addPage || !docsPage || !listPage) {
-    console.error("Page navigation: required section missing.");
-    return;
+  function hideAll(){
+    home.style.display="none";
+    login.style.display="none";
+    panel.style.display="none";
+    formBox.style.display="none";
+    docsBox.style.display="none";
+    listBox.style.display="none";
+    if(menu) menu.style.display="none";
   }
-
-  let currentPage = "home";
-
-  function savePage(page) {
-    try {
-      localStorage.setItem(KEY, page);
-    } catch (e) {
-      console.error("Page memory could not be saved.", e);
+  function paint(page){
+    hideAll();
+    current=page;
+    if(page==="home") home.style.display="block";
+    else if(page==="login") login.style.display="block";
+    else {
+      panel.style.display="block";
+      const isDashboard=page==="admin";
+      document.querySelectorAll("#adminPanel > .admin-menu-button").forEach(b=>b.style.display=isDashboard?"block":"none");
+      if(page==="add") formBox.style.display="block";
+      if(page==="docs") docsBox.style.display="block";
+      if(page==="list") listBox.style.display="block";
     }
+    try{localStorage.setItem(KEY,page);}catch(e){}
+    window.scrollTo({top:0,behavior:"instant"});
   }
-
-  function hideAllPages() {
-    home.style.display = "none";
-    login.style.display = "none";
-    panel.style.display = "none";
-    vevo.style.display = "none";
-
-    addPage.style.display = "none";
-    docsPage.style.display = "none";
-    listPage.style.display = "none";
-
-    if (menu) menu.style.display = "none";
+  function navigate(page, push=true){
+    if(push && !restoring && page!==current) history.pushState({portalPage:page},"","#"+page);
+    paint(page);
   }
-
-  const adminButtons = Array.from(
-    panel.querySelectorAll(":scope > button.admin-menu-button")
-  );
-
-  const backButton = document.createElement("button");
-  backButton.type = "button";
-  backButton.className = "action admin-back-button";
-  backButton.textContent = "← Back to Admin Panel";
-  backButton.style.display = "none";
-  backButton.onclick = function () {
-    showPage("admin");
+  window.showHome=()=>navigate("home");
+  window.showAdminLogin=()=>navigate("login");
+  window.showAdminDashboard=()=>navigate("admin");
+  window.showApplicantForm=()=>navigate("add");
+  window.showDocumentManager=function(){
+    document.getElementById("documentComposeCard").style.display="none";
+    document.getElementById("currentApplicantDocuments").innerHTML="";
+    document.getElementById("manageDocumentMessage").textContent="";
+    document.getElementById("manageApplicationId").value="";
+    window.currentDocumentApplicant=null;
+    navigate("docs");
   };
-
-  panel.insertBefore(backButton, panel.children[2] || null);
-
-  function showPage(page, shouldSave = true) {
-    hideAllPages();
-
-    currentPage = page;
-
-    if (shouldSave) savePage(page);
-
-    if (page === "home") {
-      home.style.display = "block";
-    }
-
-    else if (page === "login") {
-      login.style.display = "block";
-    }
-
-    else if (page === "vevo") {
-      vevo.style.display = "block";
-    }
-
-    else if (
-      page === "admin" ||
-      page === "add" ||
-      page === "docs" ||
-      page === "list"
-    ) {
-      panel.style.display = "block";
-
-      adminButtons.forEach(button => {
-        button.style.display = page === "admin" ? "block" : "none";
-      });
-
-      backButton.style.display =
-        page === "admin" ? "none" : "block";
-
-      if (page === "add") {
-        addPage.style.display = "block";
-      }
-
-      if (page === "docs") {
-        docsPage.style.display = "block";
-      }
-
-      if (page === "list") {
-        listPage.style.display = "block";
-      }
-    }
-
-    if (window.scrollY > 0) {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-  }
-
-  // Existing navigation functions
-  window.showHome = function () {
-    showPage("home");
+  const originalLoadList=window.loadApplicantList;
+  window.loadApplicantList=async function(){
+    navigate("list");
+    return await originalLoadList();
   };
-
-  window.showAdminLogin = function () {
-    showPage("login");
+  const originalShowAdminSection=window.showAdminSection;
+  window.showAdminSection=function(sectionId){
+    const page=sectionId==="applicantFormBox"?"add":sectionId==="documentManager"?"docs":"list";
+    navigate(page);
   };
-
-  // Add a VEVO menu option for the existing VEVO content
-  if (menu && !document.getElementById("vevoMenuButton")) {
-    const vevoButton = document.createElement("button");
-    vevoButton.id = "vevoMenuButton";
-    vevoButton.textContent = "VEVO Information";
-    vevoButton.onclick = function () {
-      showPage("vevo");
-    };
-    menu.appendChild(vevoButton);
-  }
-
-  // Admin login: open Admin Panel only after successful verification
-  const originalAdminLogin = window.adminLoginNow;
-
-  window.adminLoginNow = async function () {
-    await originalAdminLogin();
-
-    if (panel.style.display === "block") {
-      showPage("admin");
+  // Successful login enters the dashboard; failed login remains on the login page.
+  const originalLogin=window.adminLoginNow;
+  window.adminLoginNow=async function(){
+    await originalLogin();
+    if(panel.style.display==="block") navigate("admin");
+  };
+  window.addEventListener("popstate",async function(event){
+    restoring=true;
+    let page=event.state && event.state.portalPage;
+    if(!page){
+      const hash=location.hash.replace(/^#/,"");
+      page=["home","login","admin","add","docs","list"].includes(hash)?hash:"home";
     }
-  };
-
-  // Admin subsections
-  window.showApplicantForm = function () {
-    showPage("add");
-  };
-
-  const originalDocumentManager = window.showDocumentManager;
-
-  window.showDocumentManager = function () {
-    originalDocumentManager();
-    showPage("docs");
-  };
-
-  const originalApplicantList = window.loadApplicantList;
-
-  window.loadApplicantList = function () {
-    const result = originalApplicantList();
-    showPage("list");
-    return result;
-  };
-
-  // Restore the previous page after refresh
-  window.addEventListener("load", async function () {
-   // DIRECT ADMIN LOGIN
-if (window.location.hash === "#admin-login") {
-  showPage("login", false);
-  return;
-}
-    let savedPage = "home";
-
-    try {
-      savedPage = localStorage.getItem(KEY) || "home";
-    } catch (e) {
-      savedPage = "home";
-    }
-
-    const adminPages = ["admin", "add", "docs", "list"];
-
-    if (adminPages.includes(savedPage)) {
-      try {
+    if(["admin","add","docs","list"].includes(page)){
+      try{
         await ensureDb();
-        const { data, error } = await db.auth.getSession();
-        const user = data?.session?.user;
-
-        if (error || !user) {
-          showPage("home");
-          return;
+        const {data}=await db.auth.getSession();
+        const user=data?.session?.user;
+        if(!user){page="home";}
+        else {
+          const {data:admin}=await db.from("admin_users").select("user_id").eq("user_id",user.id).maybeSingle();
+          if(!admin){await db.auth.signOut();page="home";}
         }
-
-        const { data: admin, error: adminError } = await db
-          .from("admin_users")
-          .select("user_id")
-          .eq("user_id", user.id)
-          .maybeSingle();
-
-        if (adminError || !admin) {
-          await db.auth.signOut();
-          showPage("home");
-          return;
-        }
-
-        showPage(savedPage, false);
-
-        if (savedPage === "list") {
-          window.loadApplicantList();
-        }
-
-      } catch (e) {
-        console.error("Admin page restoration failed.", e);
-        showPage("home");
-      }
-
-      return;
+      }catch(e){page="home";}
     }
-
-    if (["home", "login", "vevo"].includes(savedPage)) {
-      showPage(savedPage, false);
-    } else {
-      showPage("home");
-    }
+    paint(page);
+    restoring=false;
+    if(page==="list") await originalLoadList();
   });
-
+  window.addEventListener("load",async function(){
+    if(location.hash==="#admin-login"){
+      history.replaceState({portalPage:"login"},"","#login");
+      paint("login"); return;
+    }
+    let saved="home";
+    try{saved=localStorage.getItem(KEY)||"home";}catch(e){}
+    if(["admin","add","docs","list"].includes(saved)){
+      try{
+        await ensureDb();
+        const {data}=await db.auth.getSession();
+        const user=data?.session?.user;
+        if(!user) saved="home";
+        else {
+          const {data:admin}=await db.from("admin_users").select("user_id").eq("user_id",user.id).maybeSingle();
+          if(!admin){await db.auth.signOut();saved="home";}
+        }
+      }catch(e){saved="home";}
+    }
+    history.replaceState({portalPage:saved},"",saved==="home"?location.pathname+location.search:"#"+saved);
+    paint(saved);
+    if(saved==="list") await originalLoadList();
+  });
 })();
- </script>
+</script>
 </body>
 </html>
