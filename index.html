@@ -382,6 +382,27 @@ footer{
  vertical-align:middle;
  margin-left:50px;
 }
+
+.document-compose-card{
+  margin:18px 0;padding:16px;background:#f7f9fc;
+  border:1.5px solid #8996a8;border-radius:13px;
+  box-shadow:0 3px 10px rgba(15,35,65,.08);
+}
+.applicant-document-card{
+  margin:14px 0;padding:14px;background:#fff;
+  border:1.5px solid #8794a6;border-radius:13px;
+  box-shadow:0 3px 12px rgba(15,35,65,.09);
+  color:#202b3b;overflow:hidden;
+}
+.applicant-document-description{
+  white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;
+  margin:0 0 12px;padding:0 0 12px;border-bottom:1px solid #d8dee8;
+}
+.document-download-link{
+  display:inline-block;margin-top:10px;padding:6px 10px;
+  border:1px solid #8794a6;border-radius:7px;color:#25364d;
+  font-size:12px;text-decoration:none;background:#f4f6f9;
+}
 </style>
  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 </head>
@@ -503,14 +524,15 @@ footer{
 
   <div id="currentApplicantDocuments"></div>
 
-  <label>নতুন ছবি বা PDF যোগ করুন</label>
-  <input type="file" id="manageApplicantFiles"
-         accept=".pdf,.jpg,.jpeg,.png" multiple>
-
-  <button class="action" type="button"
-          onclick="addApplicantDocuments()">
-    Upload New Documents
-  </button>
+  <div class="document-compose-card">
+    <label for="documentDescription">ডকুমেন্টের বিবরণ লিখুন</label>
+    <textarea id="documentDescription" rows="5"
+      placeholder="এখানে বিবরণ লিখুন। Enter চাপলে নতুন লাইন হবে..."
+      style="width:100%;padding:14px;border:1px solid #b8c2d1;border-radius:10px;font:16px Arial;line-height:1.6;white-space:pre-wrap;resize:vertical;"></textarea>
+    <label for="manageApplicantFiles">ছবি অথবা PDF নির্বাচন করুন</label>
+    <input type="file" id="manageApplicantFiles" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png">
+    <button class="action" type="button" onclick="addApplicantDocuments()">বিবরণ ও ডকুমেন্ট সংরক্ষণ করুন</button>
+  </div>
 
   <hr style="margin:24px 0;border-color:#444;">
   <h3>Applicant Profile Details</h3>
@@ -782,9 +804,15 @@ if (docData.documents && docData.documents.length > 0) {
   const name = doc.name || "Document";
   const ext = name.split(".").pop().toLowerCase();
 
+  const card = document.createElement("section");
+  card.className = "applicant-document-card";
+  const description = document.createElement("div");
+  description.className = "applicant-document-description";
+  description.textContent = doc.caption || "";
+  card.appendChild(description);
   const title = document.createElement("p");
-  title.textContent = doc.caption || "Document";
-  title.style.fontWeight = "bold";
+  title.textContent = name;
+  title.style.cssText = "font-weight:bold;margin:0 0 10px;overflow-wrap:anywhere;";
 
   if (["jpg", "jpeg", "png"].includes(ext)) {
     const link = document.createElement("a");
@@ -802,8 +830,15 @@ if (docData.documents && docData.documents.length > 0) {
     img.style.background = "#fff";
 
     link.appendChild(img);
-    link.appendChild(title);
-    result.appendChild(link);
+    card.appendChild(title);
+    card.appendChild(link);
+    const imageDownload = document.createElement("a");
+    imageDownload.href = doc.url;
+    imageDownload.download = name;
+    imageDownload.textContent = "↓ Download";
+    imageDownload.className = "document-download-link";
+    card.appendChild(imageDownload);
+    result.appendChild(card);
 
     } else if (ext === "pdf") {
     const preview = document.createElement("div");
@@ -904,17 +939,26 @@ title.style.borderRadius = "8px";
 title.style.color = "#222222";
 title.style.lineHeight = "1.6";
 
-result.appendChild(title);
-result.appendChild(preview);
-result.appendChild(openPdf);
+card.appendChild(title);
+card.appendChild(preview);
+openPdf.textContent = "PDF খুলুন";
+card.appendChild(openPdf);
+const pdfDownload = document.createElement("a");
+pdfDownload.href = doc.url;
+pdfDownload.download = name;
+pdfDownload.textContent = "↓ Download";
+pdfDownload.className = "document-download-link";
+card.appendChild(pdfDownload);
+result.appendChild(card);
   } else {
     const link = document.createElement("a");
     link.href = doc.url;
     link.target = "_blank";
     link.rel = "noopener";
     link.textContent = name;
-    result.appendChild(link);
-    result.appendChild(title);
+    card.appendChild(title);
+    card.appendChild(link);
+    result.appendChild(card);
   }
 });
      }
@@ -1014,69 +1058,42 @@ async function loadApplicantDocuments(){
 async function addApplicantDocuments(){
   const applicant = window.currentDocumentApplicant;
   const msg = document.getElementById("manageDocumentMessage");
-  const files = document.getElementById("manageApplicantFiles").files;
+  const fileInput = document.getElementById("manageApplicantFiles");
+  const file = fileInput.files[0];
+  const description = document.getElementById("documentDescription").value;
 
-  if(!applicant){
-    msg.textContent = "আগে Find Applicant চাপুন।";
-    return;
+  if(!applicant){ msg.textContent = "আগে Find Applicant চাপুন।"; return; }
+  if(!file){ msg.textContent = "আগে একটি PDF অথবা ছবি নির্বাচন করুন।"; return; }
+  if(file.size > 10 * 1024 * 1024){ msg.textContent = "ফাইল 10 MB-এর মধ্যে হতে হবে।"; return; }
+  if(!["application/pdf","image/jpeg","image/png"].includes(file.type)){
+    msg.textContent = "শুধু PDF, JPG ও PNG ফাইল দিন।"; return;
   }
 
-  if(!files.length){
-    msg.textContent = "আগে ফাইল নির্বাচন করুন।";
-    return;
-  }
-
-  msg.textContent = "নতুন ফাইল আপলোড হচ্ছে...";
-
+  msg.textContent = "ডকুমেন্ট সংরক্ষণ হচ্ছে...";
   try{
     await ensureDb();
     const paths = [...(applicant.document_paths || [])];
-const captions = {...(applicant.document_captions || {})};
-    for(const file of files){
-      if(file.size > 10 * 1024 * 1024){
-        throw new Error("প্রতিটি ফাইল 10 MB-এর মধ্যে হতে হবে।");
-      }
-
-      if(!["application/pdf","image/jpeg","image/png"].includes(file.type)){
-        throw new Error("শুধু PDF, JPG ও PNG ফাইল দিন।");
-      }
-
-      const safeId = applicant.application_id.replace(/[^a-zA-Z0-9_-]/g,"_");
-      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
-      const path = safeId + "/" + Date.now() + "_" +
-        Math.random().toString(36).slice(2) + "_" + safeName;
-
-      const {error:uploadError} = await db.storage
-        .from("applicant-documents")
-        .upload(path,file);
-
-      if(uploadError) throw uploadError;
-
-      paths.push(path);
-     const caption = prompt("এই ডকুমেন্টের বিবরণ লিখুন:");
-captions[path] = caption || "Document";
-    }
-
-    const {error:updateError} = await db
-      .from("applicants")
-      .update({
-  document_paths: paths,
-  document_captions: captions
-})
-      .eq("application_id",applicant.application_id);
-
+    const captions = {...(applicant.document_captions || {})};
+    const safeId = applicant.application_id.replace(/[^a-zA-Z0-9_-]/g,"_");
+    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+    const path = safeId + "/" + Date.now() + "_" + Math.random().toString(36).slice(2) + "_" + safeName;
+    const {error:uploadError} = await db.storage.from("applicant-documents").upload(path,file);
+    if(uploadError) throw uploadError;
+    paths.push(path);
+    captions[path] = description;
+    const {error:updateError} = await db.from("applicants").update({document_paths:paths,document_captions:captions}).eq("application_id",applicant.application_id);
     if(updateError) throw updateError;
-
     applicant.document_paths = paths;
-    document.getElementById("manageApplicantFiles").value = "";
-    msg.textContent = "নতুন ডকুমেন্ট সফলভাবে যোগ হয়েছে।";
-    loadApplicantDocuments();
-
+    applicant.document_captions = captions;
+    fileInput.value = "";
+    document.getElementById("documentDescription").value = "";
+    msg.textContent = "বিবরণ ও ডকুমেন্ট সফলভাবে সংরক্ষণ হয়েছে।";
+    await loadApplicantDocuments();
   }catch(err){
     console.error(err);
     msg.textContent = "আপলোড ব্যর্থ হয়েছে: " + err.message;
   }
-              }
+}
  async function saveApplicantProfile(){
    const applicant = window.currentDocumentApplicant;
    const message = document.getElementById("profileSaveMessage");
