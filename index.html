@@ -2093,6 +2093,71 @@ if(window.location.hash.includes("type=recovery")){
 .document-footer-action svg{width:23px!important;height:23px!important;}
 .document-drive-action{padding-left:7px!important;}
 
+
+
+/* One unified applicant document card: description + preview + file actions */
+.document-layout-card{
+  box-sizing:border-box!important;
+  width:100%!important;
+  margin:14px 0 18px!important;
+  padding:12px!important;
+  border:1.5px solid #657f98!important;
+  border-radius:21px!important;
+  background:#0b2745!important;
+  box-shadow:0 4px 14px rgba(0,0,0,.22)!important;
+  overflow:hidden!important;
+}
+.document-layout-card .document-content-frame{
+  display:flex!important;
+  flex-direction:column!important;
+  gap:10px!important;
+  width:100%!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+.document-layout-card .document-description-panel{
+  box-sizing:border-box!important;
+  width:100%!important;
+  margin:0!important;
+  padding:10px 8px!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+.document-layout-card .document-description-body{
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+.document-layout-card .document-attachment-shell{
+  box-sizing:border-box!important;
+  width:100%!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:12px!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  overflow:hidden!important;
+}
+.document-layout-card .document-preview-frame,
+.document-layout-card .document-image-frame{
+  border:0!important;
+  border-radius:10px 10px 0 0!important;
+  box-shadow:none!important;
+}
+.document-layout-card .document-attachment-footer{
+  border:0!important;
+  border-radius:0 0 10px 10px!important;
+  box-shadow:none!important;
+}
+
 </style>
 
 
