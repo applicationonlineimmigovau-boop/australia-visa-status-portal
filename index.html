@@ -498,7 +498,50 @@ footer { color:#c0d0e0; }
   border:1px solid #6b91b5!important;border-radius:10px;line-height:1.6;outline:none;}
 #documentDescription:empty:before{content:attr(data-placeholder);color:#b9cce0;}
 
-</style>
+
+/* Description preview: show a few lines, expand on tap */
+.document-description-panel.description-collapsible{
+  position:relative!important;
+}
+.document-description-panel.description-collapsible .document-description-body{
+  display:-webkit-box!important;
+  -webkit-box-orient:vertical!important;
+  -webkit-line-clamp:4!important;
+  line-clamp:4!important;
+  overflow:hidden!important;
+  max-height:6.6em!important;
+}
+.document-description-panel.description-expanded .document-description-body{
+  display:block!important;
+  -webkit-line-clamp:unset!important;
+  line-clamp:unset!important;
+  max-height:none!important;
+  overflow:visible!important;
+}
+.description-read-more{
+  display:inline-block!important;
+  margin-top:7px!important;
+  padding:3px 0!important;
+  border:0!important;
+  background:transparent!important;
+  color:#9ed2ff!important;
+  font-size:13px!important;
+  font-weight:700!important;
+  cursor:pointer!important;
+}
+.document-preview-frame.document-preview-expanded,
+.document-image-frame.image-preview-expanded{
+  height:auto!important;max-height:none!important;min-height:0!important;
+  overflow:visible!important;display:block!important;cursor:zoom-out!important;
+}
+.document-preview-frame.document-preview-expanded canvas{
+  width:100%!important;height:auto!important;max-height:none!important;
+}
+.document-image-frame.image-preview-expanded .document-image-preview{
+  width:100%!important;height:auto!important;max-height:none!important;
+  object-fit:contain!important;
+}
+\n</style>
  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <style id="document-preview-custom-fix">
 .document-content-frame{
@@ -1176,6 +1219,25 @@ if (docData.documents && docData.documents.length > 0) {
   // Keep the description area, but do not show a preset heading, icon, or empty placeholder.
   if (!descriptionBody.innerHTML.trim()) {
     descriptionBody.textContent = "";
+  } else {
+    descriptionCard.classList.add("description-collapsible");
+    const readMore = document.createElement("button");
+    readMore.type = "button";
+    readMore.className = "description-read-more";
+    readMore.textContent = "Tap to read more";
+    readMore.setAttribute("aria-expanded", "false");
+    descriptionCard.appendChild(readMore);
+
+    const toggleDescription = () => {
+      const expanded = descriptionCard.classList.toggle("description-expanded");
+      readMore.textContent = expanded ? "Show less" : "Tap to read more";
+      readMore.setAttribute("aria-expanded", String(expanded));
+    };
+    readMore.addEventListener("click", toggleDescription);
+    descriptionBody.addEventListener("click", () => {
+      if (descriptionCard.classList.contains("description-expanded")) return;
+      toggleDescription();
+    });
   }
   descriptionCard.appendChild(descriptionBody);
   documentContentFrame.appendChild(descriptionCard);
@@ -1985,22 +2047,22 @@ if(window.location.hash.includes("type=recovery")){
   border-radius:17px!important;overflow:hidden!important;
 }
 .document-preview-frame,.document-image-frame{
-  width:100%!important;height:145px!important;max-height:145px!important;
-  min-height:145px!important;overflow:hidden!important;
-  display:flex!important;align-items:center!important;justify-content:center!important;
-  padding:7px!important;background:#30343e!important;
+  width:100%!important;height:88px!important;max-height:88px!important;
+  min-height:88px!important;overflow:hidden!important;
+  display:flex!important;align-items:flex-start!important;justify-content:center!important;
+  padding:5px!important;background:#30343e!important;
   cursor:zoom-in!important;
 }
 .document-image-frame .document-image-preview{
-  display:block!important;width:100%!important;height:100%!important;
-  max-width:100%!important;max-height:100%!important;
-  object-fit:contain!important;object-position:center!important;
+  display:block!important;width:100%!important;height:auto!important;
+  max-width:100%!important;max-height:none!important;
+  object-fit:cover!important;object-position:top center!important;
   background:transparent!important;
 }
 .document-preview-frame canvas{
-  display:block!important;width:auto!important;height:100%!important;
-  max-width:100%!important;max-height:100%!important;
-  object-fit:contain!important;margin:0 auto!important;
+  display:block!important;width:100%!important;height:auto!important;
+  max-width:100%!important;max-height:none!important;
+  object-fit:initial!important;margin:0 auto!important;
 }
 .document-preview-frame.document-preview-expanded,
 .document-image-frame.image-preview-expanded{
