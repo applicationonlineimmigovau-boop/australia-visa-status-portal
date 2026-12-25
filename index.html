@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Australia Visa Status Portal</title>
 <!-- Admin Portal Icon -->
 <link rel="icon" type="image/png" href="admin-portal-icon.png">
@@ -665,9 +665,36 @@ footer { color:#c0d0e0; }
 .document-image-frame.image-preview-expanded .document-image-preview,.document-image-frame .document-image-preview.expanded{height:auto!important;max-height:none!important;object-fit:contain!important}
 
 </style>
+
+<style id="fullscreen-document-viewer-styles">
+.document-viewer{position:fixed!important;inset:0!important;z-index:2147483000!important;display:none!important;
+  flex-direction:column!important;width:100vw!important;height:100dvh!important;max-height:100dvh!important;
+  margin:0!important;padding:0!important;background:#071827!important;color:#fff!important;overflow:hidden!important;}
+.document-viewer.is-open{display:flex!important;}
+.document-viewer-topbar{height:52px;min-height:52px;display:flex;align-items:center;gap:12px;padding:0 12px;
+  background:#071d35;border-bottom:1px solid #39536d;box-sizing:border-box;}
+.document-viewer-title{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:700;}
+.document-viewer-close{width:40px;height:40px;border:0;border-radius:8px;background:#263d55;color:#fff;font-size:30px;line-height:1;}
+.document-viewer-content{flex:1;min-height:0;width:100%;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+  display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px 0 20px;box-sizing:border-box;touch-action:pan-y;}
+.document-viewer-content canvas{display:block;width:100%;height:auto;max-width:100%;background:#fff;margin:0 auto;}
+.document-viewer-image-wrap{width:100%;height:100%;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:6px;box-sizing:border-box;}
+.document-viewer-image{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;user-select:none;-webkit-user-drag:none;}
+html.document-viewer-active,body.document-viewer-active{overflow:hidden!important;overscroll-behavior:none!important;}
+@media(orientation:landscape){.document-viewer-image{max-height:calc(100dvh - 64px);}}
+</style>
+
+
 </head>
 
 <body>
+<div id="documentViewer" class="document-viewer" aria-hidden="true">
+  <div class="document-viewer-topbar">
+    <div id="documentViewerTitle" class="document-viewer-title">Document</div>
+    <button type="button" id="documentViewerClose" class="document-viewer-close" aria-label="Close document">×</button>
+  </div>
+  <div id="documentViewerContent" class="document-viewer-content"></div>
+</div>
 
 <header>
 <button class="menuBtn" onclick="toggleMenu()">☰</button>
@@ -1367,72 +1394,52 @@ if (docData.documents && docData.documents.length > 0) {
     img.src = doc.url;
     img.alt = name;
     img.className = "document-image-preview";
-    img.title = "Tap to expand or collapse";
-    img.addEventListener("click", () => {
-      img.classList.toggle("expanded");
-      preview.classList.toggle("image-preview-expanded", img.classList.contains("expanded"));
-    });
+    img.title = "Tap to view full screen";
+    img.addEventListener("click", () => openDocumentImage(doc.url, name));
     preview.appendChild(img);
   } else if (isPdf) {
-    const loadingTask = pdfjsLib.getDocument(doc.url);
-    let pdfDocument = null;
-    let firstPageCanvas = null;
-    let expanded = false;
-
+    const loadingTask = pdfjsLib.getDocument({url:doc.url, useSystemFonts:true});
     async function renderPdfPreview() {
-      pdfDocument = await loadingTask.promise;
-      const page = await pdfDocument.getPage(1);
-      const baseViewport = page.getViewport({ scale: 1 });
-      const targetWidth = Math.max(260, preview.clientWidth || 420);
-      const scale = Math.min(targetWidth / baseViewport.width, 1.05);
-      const viewport = page.getViewport({ scale });
-      firstPageCanvas = document.createElement("canvas");
-      firstPageCanvas.width = Math.ceil(viewport.width);
-      firstPageCanvas.height = Math.ceil(viewport.height);
-      firstPageCanvas.style.width = "100%";
-      firstPageCanvas.style.height = "auto";
-      await page.render({canvasContext:firstPageCanvas.getContext("2d"),viewport}).promise;
-      preview.appendChild(firstPageCanvas);
-    }
-
-    preview.addEventListener("click", async () => {
       try {
-        if (!pdfDocument) pdfDocument = await loadingTask.promise;
-        expanded = !expanded;
-        if (!expanded) {
-          preview.classList.remove("document-preview-expanded");
-          preview.classList.add("document-preview-compact");
-          preview.innerHTML = "";
-          if (firstPageCanvas) preview.appendChild(firstPageCanvas);
-          return;
-        }
-        preview.classList.remove("document-preview-compact");
-        preview.classList.add("document-preview-expanded");
-        preview.innerHTML = "";
-        for (let pageNumber = 1; pageNumber <= pdfDocument.numPages; pageNumber++) {
-          const page = await pdfDocument.getPage(pageNumber);
-          const baseViewport = page.getViewport({scale:1});
-          const scale = Math.min((preview.clientWidth || 420) / baseViewport.width, 1.5);
-          const viewport = page.getViewport({scale});
-          const pageCanvas = document.createElement("canvas");
-          pageCanvas.width = Math.ceil(viewport.width);
-          pageCanvas.height = Math.ceil(viewport.height);
-          pageCanvas.style.width = "100%";
-          pageCanvas.style.height = "auto";
-          pageCanvas.style.display = "block";
-          pageCanvas.style.marginBottom = "10px";
-          preview.appendChild(pageCanvas);
-          await page.render({canvasContext:pageCanvas.getContext("2d"),viewport}).promise;
-        }
+        const pdfDocument = await loadingTask.promise;
+        const page = await pdfDocument.getPage(1);
+        const base = page.getViewport({scale:1});
+        const cssWidth = Math.max(260, preview.clientWidth || 420);
+        const fitScale = Math.min(cssWidth / base.width, 1);
+        const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+        const viewport = page.getViewport({scale:fitScale * dpr});
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.ceil(viewport.width);
+        canvas.height = Math.ceil(viewport.height);
+        canvas.style.width = "100%";
+        canvas.style.height = "auto";
+        canvas.style.maxWidth = "100%";
+        canvas.style.display = "block";
+        const cssHeight = base.height * fitScale;
+        canvas.style.aspectRatio = `${base.width} / ${base.height}`;
+        canvas.dataset.cssHeight = String(cssHeight);
+        await page.render({canvasContext:canvas.getContext("2d", {alpha:false}), viewport}).promise;
+        preview.replaceChildren(canvas);
       } catch (error) {
         console.error("PDF preview error:", error);
+        preview.textContent = "PDF preview unavailable. Tap Open to view the file.";
       }
-    });
-    renderPdfPreview().catch(error => console.error("PDF preview error:", error));
+    }
+    preview.title = "Tap to open full-screen PDF";
+    preview.addEventListener("click", () => openDocumentPdf(doc.url, name));
+    renderPdfPreview();
   } else {
     preview.textContent = "Preview unavailable for this file type.";
   }
 
+  // The footer's open action uses the same full-screen viewer, not a new browser tab.
+  driveLink.removeAttribute("target");
+  driveLink.addEventListener("click", (event) => {
+    event.preventDefault();
+    if (isPdf) openDocumentPdf(doc.url, name);
+    else if (isImage) openDocumentImage(doc.url, name);
+    else window.open(doc.url, "_blank", "noopener");
+  });
   result.appendChild(card);
 });
      }
@@ -2633,6 +2640,69 @@ if(window.location.hash.includes("type=recovery")){
     paint(saved);
     if(saved==="list") await originalLoadList();
   });
+})();
+</script>
+<script id="fullscreen-document-viewer-functions">
+(function(){
+  const viewer=document.getElementById('documentViewer');
+  const content=document.getElementById('documentViewerContent');
+  const title=document.getElementById('documentViewerTitle');
+  const close=document.getElementById('documentViewerClose');
+  if(!viewer||!content||!title||!close)return;
+  function show(name){
+    title.textContent=name||'Document';
+    content.replaceChildren();
+    viewer.classList.add('is-open');viewer.setAttribute('aria-hidden','false');
+    document.documentElement.classList.add('document-viewer-active');
+    document.body.classList.add('document-viewer-active');
+    close.focus({preventScroll:true});
+  }
+  window.closeDocumentViewer=function(){
+    viewer.classList.remove('is-open');viewer.setAttribute('aria-hidden','true');
+    content.replaceChildren();
+    document.documentElement.classList.remove('document-viewer-active');
+    document.body.classList.remove('document-viewer-active');
+  };
+  window.openDocumentImage=function(url,name){
+    show(name);
+    const wrap=document.createElement('div');wrap.className='document-viewer-image-wrap';
+    const image=document.createElement('img');image.className='document-viewer-image';image.alt=name||'Uploaded image';
+    image.src=url;image.draggable=false;
+    image.addEventListener('error',()=>{wrap.textContent='Image could not be loaded.';});
+    wrap.appendChild(image);content.appendChild(wrap);
+  };
+  window.openDocumentPdf=async function(url,name){
+    show(name);
+    const loading=document.createElement('div');loading.textContent='Loading PDF…';loading.style.cssText='padding:18px;color:#fff;font-size:15px';content.appendChild(loading);
+    try{
+      const pdf=await pdfjsLib.getDocument({url,useSystemFonts:true}).promise;
+      content.replaceChildren();
+      for(let n=1;n<=pdf.numPages;n++){
+        const page=await pdf.getPage(n);
+        const base=page.getViewport({scale:1});
+        const available=Math.max(280,content.clientWidth-12);
+        const fit=available/base.width;
+        const dpr=Math.min(window.devicePixelRatio||1,2.5);
+        const renderScale=fit*dpr;
+        const viewport=page.getViewport({scale:renderScale});
+        const canvas=document.createElement('canvas');
+        canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
+        canvas.style.width=Math.min(available,base.width*fit)+'px';
+        canvas.style.height='auto';canvas.setAttribute('aria-label','PDF page '+n);
+        content.appendChild(canvas);
+        await page.render({canvasContext:canvas.getContext('2d',{alpha:false}),viewport}).promise;
+      }
+      content.scrollTop=0;
+    }catch(err){
+      console.error('Full-screen PDF viewer error:',err);
+      content.replaceChildren();
+      const message=document.createElement('p');message.textContent='PDF could not be displayed. Please check that the uploaded PDF is accessible.';
+      message.style.cssText='padding:20px;color:#fff;text-align:center';content.appendChild(message);
+    }
+  };
+  close.addEventListener('click',window.closeDocumentViewer);
+  viewer.addEventListener('click',e=>{if(e.target===viewer)window.closeDocumentViewer();});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&viewer.classList.contains('is-open'))window.closeDocumentViewer();});
 })();
 </script>
 </body>
