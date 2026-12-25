@@ -674,10 +674,10 @@ footer { color:#c0d0e0; }
 <div class="brand">AUSTRALIA VISA <span class="flag">🇦🇺</span></div>
 </header>
 <nav class="menu" id="menu">
-<button onclick="showHome()">Home</button>
-<button onclick="showHome()">Application Status Check</button>
-<button onclick="showHome()">About Us</button>
-<button onclick="showHome()">Help & Support</button>
+<button type="button" onclick="showHome()">Home</button>
+<button type="button" onclick="showHome()">Application Status Check</button>
+<button type="button" onclick="showAbout()">About Us</button>
+<button type="button" onclick="showSupport()">Help &amp; Support</button>
 </nav>
 
 <section id="homePage">
@@ -2457,7 +2457,7 @@ if(window.location.hash.includes("type=recovery")){
     let page=event.state && event.state.portalPage;
     if(!page){
       const hash=location.hash.replace(/^#/,"");
-      page=["home","login","admin","add","docs","list"].includes(hash)?hash:"home";
+      page=["home","about","support","login","admin","add","docs","list"].includes(hash)?hash:"home";
     }
     if(["admin","add","docs","list"].includes(page)){
       try{
